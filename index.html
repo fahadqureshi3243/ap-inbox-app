@@ -87,6 +87,12 @@
   .sub th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);padding:6px 6px;border-bottom:1px solid var(--line)}
   .sub td{padding:7px 6px;border-bottom:1px solid var(--line)}
   .sub td.n,.sub th.n{text-align:right}
+  .bub{max-width:86%;padding:11px 14px;font-size:14px;line-height:1.5;white-space:normal;word-wrap:break-word}
+  .bub.me{align-self:flex-end;background:var(--navy);color:#fff;border-radius:16px 16px 4px 16px}
+  .bub.ai{align-self:flex-start;background:#fff;border:1px solid var(--line);border-radius:16px 16px 16px 4px}
+  .bub.ai ul{margin:4px 0;padding-left:18px}
+  .askbar{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 84px);display:flex;gap:8px;background:var(--bg);padding:8px 0}
+  .askbar input{flex:1;min-height:48px;border:1px solid #C3CDD6;border-radius:24px;padding:0 16px;font:400 16px Inter,sans-serif;color:var(--ink);background:#fff;min-width:0}
   .back{display:inline-flex;align-items:center;gap:4px;min-height:44px;border:none;background:none;color:var(--teal);font:600 15px Inter,sans-serif;cursor:pointer;padding:0}
 </style>
 </head>
@@ -171,6 +177,24 @@
     <div id="excList" style="display:flex;flex-direction:column;gap:12px"></div>
   </section>
 
+  <!-- Ask AI -->
+  <section id="ai" class="hide" style="display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="muted" id="aiLeft">Checking today's limit…</span><button class="back" id="aiClear">Clear chat</button></div>
+    <div id="aiChat" style="display:flex;flex-direction:column;gap:10px"></div>
+    <div class="chips" id="aiSuggest">
+      <button class="chip" data-q="What is overdue?">What is overdue?</button>
+      <button class="chip" data-q="What is due this week?">Due this week</button>
+      <button class="chip" data-q="Which invoices need my decision and why?">Needs my decision</button>
+      <button class="chip" data-q="Top 5 vendors by open balance">Top 5 vendors</button>
+      <button class="chip" data-q="Any possible duplicates or price problems?">Duplicates / price issues</button>
+    </div>
+    <form class="askbar" id="aiForm" autocomplete="off">
+      <label for="aiQ" class="sr">Your question</label>
+      <input id="aiQ" type="text" maxlength="500" placeholder="Ask about any invoice or vendor…">
+      <button type="submit" aria-label="Send" id="aiSend" style="width:48px;height:48px;border-radius:24px;border:none;background:var(--teal);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></button>
+    </form>
+  </section>
+
   <!-- Match summary -->
   <section id="match" class="hide" style="display:flex;flex-direction:column;gap:12px">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
@@ -206,6 +230,7 @@
   <button id="tabList" data-view="list"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Invoices</button>
   <button id="tabUpload" class="up" data-view="upload" aria-label="Upload invoice"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
   <button id="tabAppr" data-view="appr"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Approvals</button>
+  <button id="tabAi" data-view="ai"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Ask AI</button>
 </nav>
 
 <script>
@@ -224,7 +249,7 @@ function kb(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.ma
 var cfg = { name: store('ap.name') || '', key: store('ap.key') || '' };
 
 var resultEl = null;
-var VIEWS = { match: ['match', 'Match summary'], vend: ['vend', 'Vendors'], appr: ['appr', 'Approvals'], exc: ['exc', 'Exceptions'], home: ['home', 'AP Inbox'], upload: ['uploader', 'Upload invoice'], list: ['invoices', 'Invoices'], detail: ['detail', 'Invoice'] };
+var VIEWS = { ai: ['ai', 'Ask AI'], match: ['match', 'Match summary'], vend: ['vend', 'Vendors'], appr: ['appr', 'Approvals'], exc: ['exc', 'Exceptions'], home: ['home', 'AP Inbox'], upload: ['uploader', 'Upload invoice'], list: ['invoices', 'Invoices'], detail: ['detail', 'Invoice'] };
 var activeTab = 'home';
 function view(name) {
   if (typeof stopTracking === 'function') stopTracking();
@@ -234,7 +259,7 @@ function view(name) {
   $('tabs').classList.remove('hide');
   if (name !== 'detail') activeTab = (name === 'exc' || name === 'vend' || name === 'match') ? 'home' : name;
   $('main').classList.toggle('wide', name === 'match');
-  ['tabHome', 'tabList', 'tabUpload', 'tabAppr'].forEach(function (id) { $(id).setAttribute('aria-current', $(id).getAttribute('data-view') === activeTab ? 'page' : 'false'); });
+  ['tabHome', 'tabList', 'tabUpload', 'tabAppr', 'tabAi'].forEach(function (id) { $(id).setAttribute('aria-current', $(id).getAttribute('data-view') === activeTab ? 'page' : 'false'); });
   resultEl = name === 'detail' ? $('detailCard') : $('result');
   window.scrollTo(0, 0);
 }
@@ -1021,6 +1046,57 @@ $('matchCsv').onclick = function () {
   a.download = 'AP match summary ' + new Date().toISOString().slice(0, 10) + '.csv';
   document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 };
+
+// ---- Ask AI: questions about the payables, answered by Claude Haiku (20 a day) ----
+var ASK_URL = 'https://fahadqureshi1.app.n8n.cloud/webhook/ap-app-ask';
+var chat = []; try { chat = JSON.parse(store('ap.chat') || '[]'); } catch (e) { chat = []; }
+function saveChat() { store('ap.chat', JSON.stringify(chat.slice(-30))); }
+function fmtAnswer(t) {
+  var h = esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  var out = [], list = [];
+  h.split(/\n/).forEach(function (l) {
+    var m = l.match(/^\s*(?:[-•*]|\d+[.)])\s+(.*)$/);
+    if (m) { list.push('<li>' + m[1] + '</li>'); return; }
+    if (list.length) { out.push('<ul>' + list.join('') + '</ul>'); list = []; }
+    if (l.trim()) out.push('<div>' + l + '</div>');
+  });
+  if (list.length) out.push('<ul>' + list.join('') + '</ul>');
+  return out.join('');
+}
+function drawChat() {
+  $('aiChat').innerHTML = chat.length ? chat.map(function (m) {
+    return '<div class="bub ' + (m.role === 'me' ? 'me' : 'ai') + '"' + (m.err ? ' style="border-color:#FCA5A5;color:#991B1B"' : '') + '>' + (m.role === 'me' ? esc(m.text) : fmtAnswer(m.text)) + '</div>';
+  }).join('') : '<div class="card" style="font-size:14px;line-height:1.5"><b>Ask anything about your payables.</b><div class="muted" style="margin-top:4px">For example: what is overdue, what is pending for a vendor, what is due this week. Answers come from your Invoice List. You have 20 questions a day.</div></div>';
+  $('aiChat').querySelectorAll('.bub').forEach(function (b) { b.style.display = 'block'; });
+}
+function setLeft(n, limit) { $('aiLeft').textContent = n === null || n === undefined ? '' : n + ' of ' + (limit || 20) + ' questions left today'; $('aiSend').disabled = n === 0; $('aiQ').disabled = n === 0; if (n === 0) $('aiQ').placeholder = 'Daily limit reached – back tomorrow'; }
+function peekLeft() {
+  fetch(ASK_URL, { method: 'POST', body: new URLSearchParams({ key: cfg.key, peek: '1' }) })
+    .then(function (r) { return r.json(); }).then(function (d) { if (d && d.left !== undefined) setLeft(d.left, d.limit); else $('aiLeft').textContent = ''; })
+    .catch(function () { $('aiLeft').textContent = ''; });
+}
+var asking = false;
+function ask(q) {
+  q = String(q || '').trim(); if (!q || asking) return;
+  asking = true; $('aiQ').value = '';
+  var hist = chat.filter(function (m) { return !m.err; }).slice(-4).map(function (m) { return (m.role === 'me' ? 'Q: ' : 'A: ') + m.text; }).join('\n');
+  chat.push({ role: 'me', text: q }); saveChat(); drawChat();
+  $('aiChat').insertAdjacentHTML('beforeend', '<div class="bub ai" id="aiTyping" style="display:block;color:#5B6B7A">Thinking…</div>');
+  window.scrollTo(0, document.body.scrollHeight);
+  fetch(ASK_URL, { method: 'POST', body: new URLSearchParams({ key: cfg.key, question: q, user: cfg.name || 'AP', history: hist }) })
+    .then(function (r) { return r.json().then(function (d) { return { s: r.status, d: d }; }).catch(function () { return { s: r.status, d: {} }; }); })
+    .then(function (res) {
+      if (res.d.ok && res.d.answer) chat.push({ role: 'ai', text: res.d.answer });
+      else chat.push({ role: 'ai', err: true, text: res.d.message || 'Could not get an answer. Try again.' });
+      if (res.d.left !== undefined) setLeft(res.d.left, res.d.limit);
+    })
+    .catch(function () { chat.push({ role: 'ai', err: true, text: 'Could not reach n8n. Check your connection.' }); })
+    .then(function () { asking = false; saveChat(); drawChat(); window.scrollTo(0, document.body.scrollHeight); });
+}
+$('aiForm').addEventListener('submit', function (e) { e.preventDefault(); ask($('aiQ').value); });
+$('aiSuggest').addEventListener('click', function (e) { var b = e.target.closest('button[data-q]'); if (b) ask(b.getAttribute('data-q')); });
+$('aiClear').onclick = function () { chat = []; saveChat(); drawChat(); };
+$('tabAi').onclick = function () { view('ai'); drawChat(); peekLeft(); window.scrollTo(0, document.body.scrollHeight); };
 
 showScreen(); drawRecent();
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
