@@ -95,6 +95,10 @@
   <!-- Home -->
   <section id="home" class="hide" style="display:flex;flex-direction:column;gap:16px">
     <div class="kpis" id="kpis"><p class="muted">Loading…</p></div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+      <button class="kpi" id="qaExc" style="min-height:0;flex-direction:row;align-items:center;gap:10px"><span style="width:38px;height:38px;border-radius:10px;background:#FEF3C7;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span><span><b style="display:block;font-size:14px">Exceptions</b><span class="note" id="qaExcN">by type</span></span></button>
+      <button class="kpi" id="qaAppr" style="min-height:0;flex-direction:row;align-items:center;gap:10px"><span style="width:38px;height:38px;border-radius:10px;background:#E6F4F2;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B7A6E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><span><b style="display:block;font-size:14px">Approvals</b><span class="note" id="qaApprN">waiting</span></span></button>
+    </div>
     <div class="card" id="dueSoon" style="display:none"></div>
     <div style="display:flex;justify-content:space-between;align-items:center"><h2 class="sec" style="margin:0">Recent activity</h2><button class="back" id="homeReload">Refresh</button></div>
     <div class="card" id="activity" style="padding:4px 16px"><p class="muted" style="margin:12px 0">Loading…</p></div>
@@ -133,6 +137,19 @@
     <div class="card" id="list" style="padding:0;overflow:hidden"></div>
   </section>
 
+  <!-- Approvals -->
+  <section id="appr" class="hide" style="display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><span class="muted" id="apprInfo">Loading…</span><button class="back" id="apprReload">Refresh</button></div>
+    <div id="apprList" style="display:flex;flex-direction:column;gap:12px"></div>
+  </section>
+
+  <!-- Exceptions -->
+  <section id="exc" class="hide" style="display:flex;flex-direction:column;gap:12px">
+    <button class="back" id="excBack"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Home</button>
+    <div class="chips" id="excChips" role="group" aria-label="Exception types"></div>
+    <div id="excList" style="display:flex;flex-direction:column;gap:12px"></div>
+  </section>
+
   <!-- One invoice -->
   <section id="detail" class="hide" style="display:flex;flex-direction:column;gap:10px">
     <button class="back" id="backToList"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>All invoices</button>
@@ -163,7 +180,7 @@ function kb(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.ma
 var cfg = { name: store('ap.name') || '', key: store('ap.key') || '' };
 
 var resultEl = null;
-var VIEWS = { home: ['home', 'AP Inbox'], upload: ['uploader', 'Upload invoice'], list: ['invoices', 'Invoices'], detail: ['detail', 'Invoice'] };
+var VIEWS = { appr: ['appr', 'Approvals'], exc: ['exc', 'Exceptions'], home: ['home', 'AP Inbox'], upload: ['uploader', 'Upload invoice'], list: ['invoices', 'Invoices'], detail: ['detail', 'Invoice'] };
 var activeTab = 'home';
 function view(name) {
   if (typeof stopTracking === 'function') stopTracking();
@@ -171,7 +188,7 @@ function view(name) {
   Object.keys(VIEWS).forEach(function (k) { $(VIEWS[k][0]).classList.toggle('hide', k !== name); });
   $('title').textContent = name === 'list' && fromAppr ? 'Approvals' : VIEWS[name][1];
   $('tabs').classList.remove('hide');
-  if (name !== 'detail') activeTab = name === 'list' && filterKey === 'needs' && fromAppr ? 'appr' : name;
+  if (name !== 'detail') activeTab = name === 'exc' ? 'home' : name;
   ['tabHome', 'tabList', 'tabUpload', 'tabAppr'].forEach(function (id) { $(id).setAttribute('aria-current', $(id).getAttribute('data-view') === activeTab ? 'page' : 'false'); });
   resultEl = name === 'detail' ? $('detailCard') : $('result');
   window.scrollTo(0, 0);
@@ -492,7 +509,7 @@ function loadList() {
       if (res.status === 401) { $('listInfo').textContent = 'App key is wrong. Open settings (top right) and paste it again.'; return; }
       if (!res.d.ok) { $('listInfo').textContent = 'Could not load the list. Tap Refresh.'; return; }
       all = res.d.list || [];
-      drawChips(); drawList(); renderHome();
+      drawChips(); drawList(); renderHome(); if (activeTab === 'appr' && !$('appr').classList.contains('hide')) drawAppr(); if (!$('exc').classList.contains('hide')) drawExc();
     })
     .catch(function () { $('listInfo').textContent = 'Could not reach n8n. Check your connection and tap Refresh.'; });
 }
@@ -534,11 +551,13 @@ $('reload').onclick = loadList;
 $('list').addEventListener('click', function (e) {
   var b = e.target.closest('button[data-i]'); if (!b) return;
   var x = all[Number(b.getAttribute('data-i'))]; if (!x) return;
+  backTo = 'list';
   view('detail');
   renderStatus(Object.assign({ found: true }, x), x.file_name);
   if (EARLY.indexOf(x.status || 'Received') !== -1) track(x.reference, x.file_name); else loadDetail(x.reference, x.file_name);
 });
-$('backToList').onclick = function () { view('list'); loadList(); };
+var backTo = 'list';
+$('backToList').onclick = function () { if (backTo === 'appr') openAppr(); else if (backTo === 'exc') { view('exc'); drawExc(); loadList(); } else { view('list'); loadList(); } };
 
 // ---- Home: the money view ----
 var OPEN_PAYABLE = ['Matched', 'Approved'];
@@ -565,6 +584,10 @@ function renderHome() {
     kpi('Overdue', sar(sum(overdue)), overdue.length + ' past due date', overdue.length ? '#B91C1C' : '#166534', 'all') +
     kpi('Approved this week', String(doneWeek.length), sar(sum(doneWeek)), '#0B7A6E', 'done') +
     kpi('In progress', String(inv.filter(function (x) { return EARLY.indexOf(x.status || 'Received') !== -1; }).length), 'being read or matched', '#5B6B7A', 'prog');
+  var nExc = 0, eg = excGroups(); EXC.forEach(function (e) { nExc += eg[e[0]].length ? 1 : 0; });
+  var nDec = all.filter(function (x) { return DECIDE.indexOf(x.status) !== -1; }).length;
+  $('qaExcN').textContent = nDec ? nDec + ' invoices · ' + nExc + ' types' : 'none ✓';
+  $('qaApprN').textContent = nDec ? nDec + ' waiting' : 'all clear ✓';
   if (dueSoon.length) {
     $('dueSoon').style.display = '';
     $('dueSoon').innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><b>Due in the next 7 days</b><b style="color:#B45309">' + sar(sum(dueSoon)) + '</b></div>' +
@@ -586,10 +609,11 @@ function renderHome() {
     return '<button class="act" data-i="' + e.i + '"><span style="width:8px;height:8px;border-radius:4px;background:#0B7A6E;margin-top:7px;flex-shrink:0"></span><span style="flex:1;font-size:14px;line-height:1.4">' + esc(e.what) + '</span><span class="muted" style="font-size:12px;white-space:nowrap">' + esc(String(e.t).slice(5, 16).replace('-', '/')) + '</span></button>';
   }).join('');
 }
-$('kpis').addEventListener('click', function (e) { var b = e.target.closest('button[data-go]'); if (b) openList(b.getAttribute('data-go'), b.getAttribute('data-go') === 'needs'); });
+$('kpis').addEventListener('click', function (e) { var b = e.target.closest('button[data-go]'); if (!b) return; var g = b.getAttribute('data-go'); if (g === 'needs') openAppr(); else openList(g); });
 $('activity').addEventListener('click', function (e) {
   var b = e.target.closest('button[data-i]'); if (!b) return;
   var x = all[Number(b.getAttribute('data-i'))]; if (!x) return;
+  backTo = 'list';
   view('detail'); renderStatus(Object.assign({ found: true }, x), x.file_name);
   if (EARLY.indexOf(x.status || 'Received') !== -1) track(x.reference, x.file_name); else loadDetail(x.reference, x.file_name);
 });
@@ -598,8 +622,108 @@ function openList(f, appr) { filterKey = f || 'all'; fromAppr = !!appr; view('li
 $('tabHome').onclick = function () { fromAppr = false; view('home'); renderHome(); loadList(); };
 $('tabUpload').onclick = function () { fromAppr = false; view('upload'); };
 $('tabList').onclick = function () { openList('all'); };
-$('tabAppr').onclick = function () { openList('needs', true); };
+$('tabAppr').onclick = function () { openAppr(); };
 $('homeReload').onclick = loadList;
+
+// ---- Approvals: decide straight from the list ----
+var DECIDE = ['Review', 'Hold', 'Waiting vendor'];
+function openAppr() { view('appr'); drawAppr(); loadList(); }
+$('apprReload').onclick = loadList;
+$('qaAppr').onclick = openAppr;
+function drawAppr() {
+  var items = all.map(function (x, i) { return { x: x, i: i }; }).filter(function (o) { return DECIDE.indexOf(o.x.status) !== -1; })
+    .sort(function (a, b) { return DECIDE.indexOf(a.x.status) - DECIDE.indexOf(b.x.status) || String(a.x.received_at).localeCompare(String(b.x.received_at)); });
+  $('apprInfo').textContent = items.length ? items.length + ' waiting for you · oldest first' : (all.length ? '' : 'Loading…');
+  if (!items.length) { $('apprList').innerHTML = all.length ? '<div class="card" style="text-align:center"><b style="font-size:16px;color:#166534">All clear ✓</b><p class="muted" style="margin:6px 0 0">Nothing is waiting for your decision.</p></div>' : ''; return; }
+  $('apprList').innerHTML = items.map(function (o) {
+    var x = o.x, look = statusLook(x.status), btn = 'min-height:46px;border-radius:10px;font:600 14px Inter,sans-serif;cursor:pointer';
+    return '<div class="card" style="display:flex;flex-direction:column;gap:9px" data-card="' + o.i + '">' +
+      '<button data-open="' + o.i + '" style="all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:flex-start">' +
+        '<span style="min-width:0"><b style="display:block;font-size:15px">' + esc(x.vendor || x.file_name || x.reference) + '</b><span class="muted" style="font-size:12px">' + esc([x.invoice_no, x.po_no || 'Non-PO', String(x.received_at || '').slice(0, 10)].filter(Boolean).join(' · ')) + '</span></span>' +
+        '<span style="text-align:right;flex-shrink:0"><b style="display:block;font-size:15px">' + esc(x.currency || 'SAR') + ' ' + money(x.total) + '</b><span class="pill ' + look.cls + '">' + esc(x.status) + '</span></span></button>' +
+      (x.reasons.length ? '<div style="font-size:13px;line-height:1.45">' + esc(x.reasons[0]) + (x.reasons.length > 1 ? ' <span class="muted">+' + (x.reasons.length - 1) + ' more</span>' : '') + '</div>' : '') +
+      '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">' +
+        '<button data-quick="ok" data-ref="' + esc(x.reference) + '" style="' + btn + ';border:none;background:#0B7A6E;color:#fff">' + (x.po_no ? 'Accept & match' : 'Approve') + '</button>' +
+        '<button data-quick="no" data-ref="' + esc(x.reference) + '" style="' + btn + ';border:1.5px solid #B91C1C;background:#fff;color:#B91C1C">Reject</button></div>' +
+      '<div class="muted" data-msg style="font-size:13px;display:none"></div></div>';
+  }).join('');
+}
+var armedQuick = null;
+$('apprList').addEventListener('click', function (e) {
+  var open = e.target.closest('button[data-open]');
+  if (open) { var x = all[Number(open.getAttribute('data-open'))]; if (!x) return; backTo = 'appr'; view('detail'); renderStatus(Object.assign({ found: true }, x), x.file_name); loadDetail(x.reference, x.file_name); return; }
+  var b = e.target.closest('button[data-quick]'); if (!b) return;
+  var act = b.getAttribute('data-quick'), ref = b.getAttribute('data-ref'), card = b.closest('[data-card]'), msg = card.querySelector('[data-msg]');
+  if (act === 'no' && armedQuick !== b) { armedQuick = b; b.textContent = 'Tap again to reject'; setTimeout(function () { if (armedQuick === b) { armedQuick = null; if (b.isConnected) b.textContent = 'Reject'; } }, 4000); return; }
+  armedQuick = null;
+  card.querySelectorAll('button[data-quick]').forEach(function (x) { x.disabled = true; });
+  msg.style.display = ''; msg.textContent = 'Saving…';
+  postDecision(ref, act).then(function (ok) {
+    if (ok) { msg.style.color = act === 'ok' ? '#166534' : '#991B1B'; msg.textContent = act === 'ok' ? 'Accepted ✓ — matching now' : 'Rejected ✓'; card.style.opacity = '.6'; setTimeout(loadList, 4000); }
+    else { msg.textContent = 'Could not save. Try again.'; card.querySelectorAll('button[data-quick]').forEach(function (x) { x.disabled = false; }); }
+  });
+});
+function postDecision(ref, act) {
+  return fetch(ACTION_URL, { method: 'POST', body: new URLSearchParams({ key: cfg.key, ref: ref, action: act, user: cfg.name || 'AP app' }) })
+    .then(function (r) { return r.json().then(function (d) { return r.status === 200 && d.ok; }).catch(function () { return false; }); })
+    .catch(function () { return false; });
+}
+
+// ---- Exceptions: problems grouped by type ----
+var EXC = [
+  ['price', 'Price mismatch', /^Match – price/],
+  ['qty', 'Quantity / goods receipt', /^(Match – qty|Return – credit)/],
+  ['dup', 'Possible duplicate', /^Duplicate/],
+  ['po', 'PO missing or not found', /^(PO reference|Match – PO|Match – invoice line|Match – no invoice lines)/],
+  ['vendor', 'Vendor & bank details', /^(Vendor master|Bank details|Seller VAT no|Foreign vendor)/],
+  ['tax', 'Tax invoice details', /^(Our details|Tax invoice format|Mandatory fields|VAT math|Total math|QR \/ XML match|Dates)/],
+  ['nonpo', 'Non-PO approval', /^Non-PO/],
+  ['notes', 'Credit & debit notes', /^(Credit note|Debit note)/],
+  ['other', 'Other', /./]
+];
+var excKey = 'all';
+function excGroups() {
+  var g = {}; EXC.forEach(function (e) { g[e[0]] = []; });
+  all.forEach(function (x, i) {
+    if (DECIDE.indexOf(x.status) === -1) return;
+    var checks = x.checks && x.checks.length ? x.checks : x.reasons;
+    var seen = {};
+    checks.forEach(function (c, k) {
+      var e = EXC.filter(function (e) { return e[2].test(c); })[0];
+      if (seen[e[0]]) return; seen[e[0]] = 1;
+      var why = (x.checks && x.reasons.length === x.checks.length) ? x.reasons[k] : String(c).replace(/^[A-Za-z /–-]+?: /, '');
+      g[e[0]].push({ i: i, x: x, why: why });
+    });
+    if (!checks.length) g.other.push({ i: i, x: x, why: x.status });
+  });
+  return g;
+}
+function drawExc() {
+  var g = excGroups(), total = 0; EXC.forEach(function (e) { total += g[e[0]].length; });
+  var chips = [['all', 'All']].concat(EXC.filter(function (e) { return g[e[0]].length; }).map(function (e) { return [e[0], e[1]]; }));
+  if (!chips.some(function (c) { return c[0] === excKey; })) excKey = 'all';
+  $('excChips').innerHTML = chips.map(function (c) { return '<button class="chip" data-e="' + c[0] + '" aria-pressed="' + (c[0] === excKey) + '">' + c[1] + (c[0] === 'all' ? '' : ' · ' + g[c[0]].length) + '</button>'; }).join('');
+  var groups = EXC.filter(function (e) { return g[e[0]].length && (excKey === 'all' || excKey === e[0]); });
+  if (!groups.length) { $('excList').innerHTML = all.length ? '<div class="card" style="text-align:center"><b style="font-size:16px;color:#166534">No exceptions ✓</b></div>' : '<p class="muted">Loading…</p>'; return; }
+  $('excList').innerHTML = groups.map(function (e) {
+    return '<h2 class="sec" style="margin:6px 0 0">' + e[1] + ' · ' + g[e[0]].length + '</h2>' + g[e[0]].map(function (o) {
+      var x = o.x, look = statusLook(x.status);
+      return '<button class="card" data-x="' + o.i + '" style="text-align:left;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:6px;width:100%">' +
+        '<span style="display:flex;justify-content:space-between;gap:10px"><b style="font-size:15px">' + esc(x.vendor || x.file_name || x.reference) + '</b><b style="font-size:14px;white-space:nowrap">' + esc(x.currency || 'SAR') + ' ' + money(x.total) + '</b></span>' +
+        '<span class="muted" style="font-size:12px">' + esc([x.invoice_no, x.po_no || 'Non-PO'].filter(Boolean).join(' · ')) + ' · <span class="pill ' + look.cls + '">' + esc(x.status) + '</span></span>' +
+        '<span style="font-size:13px;line-height:1.45">' + esc(o.why) + '</span></button>';
+    }).join('');
+  }).join('');
+}
+function openExc() { view('exc'); drawExc(); loadList(); }
+$('qaExc').onclick = openExc;
+$('excBack').onclick = function () { view('home'); renderHome(); };
+$('excChips').addEventListener('click', function (e) { var b = e.target.closest('button[data-e]'); if (!b) return; excKey = b.getAttribute('data-e'); drawExc(); });
+$('excList').addEventListener('click', function (e) {
+  var b = e.target.closest('button[data-x]'); if (!b) return;
+  var x = all[Number(b.getAttribute('data-x'))]; if (!x) return;
+  backTo = 'exc'; view('detail'); renderStatus(Object.assign({ found: true }, x), x.file_name); loadDetail(x.reference, x.file_name);
+});
 
 showScreen(); drawRecent();
 if ('serviceWorker' in navigator && location.protocol === 'https:') { navigator.serviceWorker.register('sw.js').catch(function () {}); }

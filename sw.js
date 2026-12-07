@@ -1,6 +1,6 @@
 // AP Inbox service worker: keeps the app shell available so it opens like an app.
 // Uploads always go straight to n8n (never cached).
-const CACHE = 'ap-inbox-v6';
+const CACHE = 'ap-inbox-v7';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
