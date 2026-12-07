@@ -101,6 +101,8 @@
 // ---- settings ----
 var WEBHOOK = 'https://fahadqureshi1.app.n8n.cloud/webhook/ap-app-upload';
 var STATUS_URL = 'https://fahadqureshi1.app.n8n.cloud/webhook/ap-app-status';
+var ACTION_URL = 'https://fahadqureshi1.app.n8n.cloud/webhook/ap-app-action';
+var current = { ref: '', file: '' };
 var MAX_BYTES = 10 * 1024 * 1024;
 
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -255,7 +257,8 @@ function track(ref, fileName) {
 
 function statusLook(s) {
   if (s === 'Hold' || s === 'Rejected') return { cls: 'err', color: '#991B1B', title: s === 'Hold' ? 'On hold' : 'Rejected' };
-  if (s === 'Review' || /wait/i.test(s)) return { cls: 'warn', color: '#92400E', title: 'Needs your decision' };
+  if (s === 'Waiting vendor') return { cls: 'warn', color: '#92400E', title: 'Waiting for the vendor' };
+  if (s === 'Review') return { cls: 'warn', color: '#92400E', title: 'Needs your decision' };
   if (EARLY.indexOf(s) !== -1) return { cls: 'warn', color: '#0B7A6E', title: 'Received ✓' };
   return { cls: 'ok', color: '#166534', title: s };
 }
@@ -277,8 +280,55 @@ function renderStatus(d, fileName) {
     step(needsYou ? 'Checks found issues' : (checked ? 'Checks passed' : 'AP checks'), needsYou ? 'done' : (checked ? 'done' : 'wait')) +
     (needsYou ? '' : step(stage4 ? 'Match & code done' : (checked ? 'Matching and coding…' : 'Match & code'), stage4 ? 'done' : (checked ? 'run' : 'wait')));
   var reasons = (d.reasons && d.reasons.length) ? '<div style="margin-top:12px;padding:12px;border-radius:12px;background:#FFFBEB;border:1px solid #FCD34D;font-size:14px;line-height:1.5"><b style="color:#92400E">Why it needs you:</b><ul style="margin:6px 0 0;padding-left:18px">' + d.reasons.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul></div>' : '';
-  var foot = needsYou ? 'Decide with the buttons on its Telegram card.' : (stage4 ? 'Done for now. Its Telegram card has the full detail.' : (d.slow ? 'Still working — this can take a few minutes. Tap the invoice under Recent uploads to check again.' : 'Updating live…'));
-  show(head + info + steps + reasons + '<p class="muted" style="margin:12px 0 0">' + foot + '</p>');
+  current.ref = d.reference; current.file = fileName || '';
+  var canDecide = needsYou || s === 'Waiting vendor';
+  var buttons = canDecide ?
+    '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px">' +
+      '<button class="btn primary" data-act="ok">' + (d.po_no ? 'Accept & match' : 'Approve') + '</button>' +
+      '<button class="btn" data-act="no" style="background:#fff;color:#B91C1C;border:1.5px solid #B91C1C">Reject</button>' +
+    '</div>' +
+    (s === 'Waiting vendor' ? '' : '<button class="btn outline" data-act="ask" style="margin-top:8px">Ask vendor to correct</button>') : '';
+  var foot = canDecide ? (s === 'Waiting vendor' ? 'Waiting for a corrected invoice. You can still approve or reject it here.' : 'Your choice also updates its Telegram card and the Invoice List.') : (stage4 ? 'Done for now. Its Telegram card has the full detail.' : (d.slow ? 'Still working — this can take a few minutes. Tap the invoice under Recent uploads to check again.' : 'Updating live…'));
+  show(head + info + steps + reasons + buttons + '<p class="muted" style="margin:12px 0 0" id="foot">' + foot + '</p>');
+}
+
+// ---- decisions: Approve / Reject / Ask vendor, same as the Telegram buttons ----
+var armedReject = false;
+$('result').addEventListener('click', function (e) {
+  var b = e.target.closest('button[data-act]');
+  if (!b || !current.ref) return;
+  var act = b.getAttribute('data-act');
+  if (act === 'no' && !armedReject) {
+    armedReject = true; b.textContent = 'Tap again to reject';
+    setTimeout(function () { armedReject = false; if (b.isConnected) b.textContent = 'Reject'; }, 4000);
+    return;
+  }
+  armedReject = false;
+  decide(act);
+});
+
+function decide(act) {
+  stopTracking();
+  var btns = $('result').querySelectorAll('button[data-act]');
+  btns.forEach(function (x) { x.disabled = true; });
+  if ($('foot')) $('foot').textContent = 'Saving your decision…';
+  var body = new URLSearchParams({ key: cfg.key, ref: current.ref, action: act, user: cfg.name || 'AP app' });
+  fetch(ACTION_URL, { method: 'POST', body: body })
+    .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { status: r.status, d: d }; }); })
+    .then(function (res) {
+      if (res.status === 200 && res.d.ok) {
+        var label = { ok: 'Approved', no: 'Rejected', ask: 'Vendor asked' }[act];
+        if ($('foot')) $('foot').textContent = label + ' ✓ — updating…';
+        track(current.ref, current.file);
+      } else {
+        btns.forEach(function (x) { x.disabled = false; });
+        if ($('foot')) $('foot').textContent = res.d.message || 'Could not save. Try again or use the Telegram card.';
+      }
+    })
+    .catch(function () {
+      btns.forEach(function (x) { x.disabled = false; });
+      if ($('foot')) $('foot').textContent = 'Could not reach n8n. Check your connection and try again.';
+    });
 }
 
 function updateRecent(ref, status) {
