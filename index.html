@@ -100,6 +100,7 @@
 <script>
 // ---- settings ----
 var WEBHOOK = 'https://fahadqureshi1.app.n8n.cloud/webhook/ap-app-upload';
+var STATUS_URL = 'https://fahadqureshi1.app.n8n.cloud/webhook/ap-app-status';
 var MAX_BYTES = 10 * 1024 * 1024;
 
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -136,9 +137,12 @@ function drawRecent() {
   var l = recentList();
   if (!l.length) { $('recent').innerHTML = '<p class="muted" style="margin:12px 0">Nothing yet.</p>'; return; }
   $('recent').innerHTML = l.map(function (r) {
-    var cls = r.state === 'ok' ? 'ok' : (r.state === 'dup' ? 'warn' : 'err');
-    var txt = r.state === 'ok' ? 'Received' : (r.state === 'dup' ? 'Duplicate' : 'Failed');
-    return '<div class="row"><div class="grow"><div class="name">' + esc(r.file) + '</div><div class="muted">' + esc(r.ref || r.error || '') + ' · ' + esc(r.when) + '</div></div><span class="pill ' + cls + '">' + txt + '</span></div>';
+    var cls, txt;
+    if (r.state === 'ok' && r.status) { cls = statusLook(r.status).cls; txt = r.status; }
+    else { cls = r.state === 'ok' ? 'ok' : (r.state === 'dup' ? 'warn' : 'err'); txt = r.state === 'ok' ? 'Received' : (r.state === 'dup' ? 'Duplicate' : 'Failed'); }
+    var inner = '<div class="grow"><div class="name">' + esc(r.file) + '</div><div class="muted">' + esc(r.ref || r.error || '') + ' · ' + esc(r.when) + '</div></div><span class="pill ' + cls + '">' + esc(txt) + '</span>';
+    if (r.ref) return '<button class="row" data-ref="' + esc(r.ref) + '" data-file="' + esc(r.file) + '" aria-label="Check status of ' + esc(r.file) + '" style="width:100%;background:none;border:none;border-bottom:1px solid #E2E8EE;text-align:left;font:inherit;color:inherit;cursor:pointer">' + inner + '</button>';
+    return '<div class="row">' + inner + '</div>';
   }).join('');
 }
 
@@ -216,15 +220,81 @@ function done(file, data) {
     addRecent({ file: file.name, ref: data.reference, state: 'dup', when: when() });
     return;
   }
-  show('<div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#0B7A6E;font-size:16px">Received ✓</b><span class="pill ok">In the flow</span></div>' +
-    '<div style="font-size:14px;line-height:1.5;margin-top:8px">' + esc(file.name) + ' · ' + kb(file.size) + '<br>Reference <b>' + esc(data.reference) + '</b></div>' +
-    step('Received by n8n and saved to Drive', 'done') +
-    step('Invoice List row added', 'done') +
-    step('AI reading and checks', 'run') +
-    step('Match & code', 'wait') +
-    '<p class="muted" style="margin:12px 0 0">Follow the live progress on its Telegram card.</p>');
   addRecent({ file: file.name, ref: data.reference, state: 'ok', when: when() });
+  renderStatus({ found: true, status: 'Received', reference: data.reference }, file.name);
+  track(data.reference, file.name);
 }
+
+// ---- live status: ask n8n every few seconds where the invoice is ----
+var EARLY = ['Received', 'Ready to match', 'Ready to code'];
+var tracker = null;
+function stopTracking() { if (tracker) { clearTimeout(tracker); tracker = null; } }
+function money(v) { var n = Number(v); return isNaN(n) || v === '' ? '' : n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+function fetchStatus(ref) {
+  var url = STATUS_URL + '?ref=' + encodeURIComponent(ref) + '&key=' + encodeURIComponent(cfg.key) + '&t=' + Date.now();
+  return fetch(url, { cache: 'no-store' }).then(function (r) { return r.json(); });
+}
+
+function track(ref, fileName) {
+  stopTracking();
+  var tries = 0;
+  (function tick() {
+    tries += 1;
+    fetchStatus(ref).then(function (d) {
+      if (!d || !d.ok) return;
+      renderStatus(d, fileName);
+      if (d.found && d.status) updateRecent(ref, d.status);
+      var finished = d.found && d.status && EARLY.indexOf(d.status) === -1;
+      if (finished) return;
+      if (tries < 60) tracker = setTimeout(tick, 4000);
+      else renderStatus(Object.assign({}, d, { slow: true }), fileName);
+    }).catch(function () { if (tries < 60) tracker = setTimeout(tick, 6000); });
+  })();
+}
+
+function statusLook(s) {
+  if (s === 'Hold' || s === 'Rejected') return { cls: 'err', color: '#991B1B', title: s === 'Hold' ? 'On hold' : 'Rejected' };
+  if (s === 'Review' || /wait/i.test(s)) return { cls: 'warn', color: '#92400E', title: 'Needs your decision' };
+  if (EARLY.indexOf(s) !== -1) return { cls: 'warn', color: '#0B7A6E', title: 'Received ✓' };
+  return { cls: 'ok', color: '#166534', title: s };
+}
+
+function renderStatus(d, fileName) {
+  var s = d.status || 'Received';
+  var look = statusLook(s);
+  var read = s !== 'Received';
+  var checked = read;
+  var stage4 = EARLY.indexOf(s) === -1;
+  var needsYou = s === 'Review' || s === 'Hold';
+  var head = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="color:' + look.color + ';font-size:16px">' + esc(look.title) + '</b><span class="pill ' + look.cls + '">' + esc(s) + '</span></div>';
+  var info = '<div style="font-size:14px;line-height:1.5;margin-top:8px">';
+  if (d.vendor) info += '<b>' + esc(d.vendor) + '</b>' + (d.invoice_no ? ' · ' + esc(d.invoice_no) : '') + '<br>';
+  if (d.total !== undefined && d.total !== '') info += esc(d.currency || 'SAR') + ' ' + money(d.total) + (d.po_no ? ' · ' + esc(d.po_no) : ' · Non-PO') + '<br>';
+  info += (fileName ? esc(fileName) + '<br>' : '') + 'Reference <b>' + esc(d.reference) + '</b></div>';
+  var steps = step('Received and saved', 'done') +
+    step(read ? 'Read by AI' : 'AI reading the invoice…', read ? 'done' : 'run') +
+    step(needsYou ? 'Checks found issues' : (checked ? 'Checks passed' : 'AP checks'), needsYou ? 'done' : (checked ? 'done' : 'wait')) +
+    (needsYou ? '' : step(stage4 ? 'Match & code done' : (checked ? 'Matching and coding…' : 'Match & code'), stage4 ? 'done' : (checked ? 'run' : 'wait')));
+  var reasons = (d.reasons && d.reasons.length) ? '<div style="margin-top:12px;padding:12px;border-radius:12px;background:#FFFBEB;border:1px solid #FCD34D;font-size:14px;line-height:1.5"><b style="color:#92400E">Why it needs you:</b><ul style="margin:6px 0 0;padding-left:18px">' + d.reasons.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul></div>' : '';
+  var foot = needsYou ? 'Decide with the buttons on its Telegram card.' : (stage4 ? 'Done for now. Its Telegram card has the full detail.' : (d.slow ? 'Still working — this can take a few minutes. Tap the invoice under Recent uploads to check again.' : 'Updating live…'));
+  show(head + info + steps + reasons + '<p class="muted" style="margin:12px 0 0">' + foot + '</p>');
+}
+
+function updateRecent(ref, status) {
+  var l = recentList(), changed = false;
+  l.forEach(function (r) { if (r.ref === ref && r.status !== status) { r.status = status; changed = true; } });
+  if (changed) { store('ap.recent', JSON.stringify(l)); drawRecent(); }
+}
+
+$('recent').addEventListener('click', function (e) {
+  var b = e.target.closest('button[data-ref]');
+  if (!b) return;
+  var ref = b.getAttribute('data-ref'), file = b.getAttribute('data-file');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  renderStatus({ found: true, status: 'Received', reference: ref }, file);
+  track(ref, file);
+});
 
 function fail(name, msg) {
   setButtons(true);
