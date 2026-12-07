@@ -302,8 +302,9 @@ var tracker = null;
 function stopTracking() { if (tracker) { clearTimeout(tracker); tracker = null; } }
 function money(v) { var n = Number(v); return isNaN(n) || v === '' ? '' : n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 
-function fetchStatus(ref) {
-  var url = STATUS_URL + '?ref=' + encodeURIComponent(ref) + '&key=' + encodeURIComponent(cfg.key) + '&t=' + Date.now();
+var detailCache = {};
+function fetchStatus(ref, detail) {
+  var url = STATUS_URL + '?ref=' + encodeURIComponent(ref) + '&key=' + encodeURIComponent(cfg.key) + (detail ? '&detail=1' : '') + '&t=' + Date.now();
   return fetch(url, { cache: 'no-store' }).then(function (r) { return r.json(); });
 }
 
@@ -317,11 +318,15 @@ function track(ref, fileName) {
       renderStatus(d, fileName);
       if (d.found && d.status) updateRecent(ref, d.status);
       var finished = d.found && d.status && EARLY.indexOf(d.status) === -1;
-      if (finished) return;
+      if (finished) { loadDetail(ref, fileName); return; }
       if (tries < 60) tracker = setTimeout(tick, 4000);
       else renderStatus(Object.assign({}, d, { slow: true }), fileName);
     }).catch(function () { if (tries < 60) tracker = setTimeout(tick, 6000); });
   })();
+}
+
+function loadDetail(ref, fileName) {
+  fetchStatus(ref, true).then(function (d) { if (d && d.ok && d.found && current.ref === ref) renderStatus(d, fileName); }).catch(function () {});
 }
 
 function statusLook(s) {
@@ -350,6 +355,8 @@ function renderStatus(d, fileName) {
     (needsYou ? '' : step(stage4 ? 'Match & code done' : (checked ? 'Matching and coding…' : 'Match & code'), stage4 ? 'done' : (checked ? 'run' : 'wait')));
   var reasons = (d.reasons && d.reasons.length) ? '<div style="margin-top:12px;padding:12px;border-radius:12px;background:#FFFBEB;border:1px solid #FCD34D;font-size:14px;line-height:1.5"><b style="color:#92400E">Why it needs you:</b><ul style="margin:6px 0 0;padding-left:18px">' + d.reasons.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul></div>' : '';
   current.ref = d.reference; current.file = fileName || '';
+  if (d.lines) detailCache[d.reference] = d; else if (detailCache[d.reference]) d = Object.assign({}, detailCache[d.reference], d, { lines: detailCache[d.reference].lines });
+  var extra = detailSections(d);
   var canDecide = needsYou || s === 'Waiting vendor';
   var buttons = canDecide ?
     '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px">' +
@@ -358,7 +365,46 @@ function renderStatus(d, fileName) {
     '</div>' +
     (s === 'Waiting vendor' ? '' : '<button class="btn outline" data-act="ask" style="margin-top:8px">Ask vendor to correct</button>') : '';
   var foot = canDecide ? (s === 'Waiting vendor' ? 'Waiting for a corrected invoice. You can still approve or reject it here.' : 'Your choice also updates its Telegram card and the Invoice List.') : (stage4 ? 'Done for now. Its Telegram card has the full detail.' : (d.slow ? 'Still working — this can take a few minutes. Tap the invoice under Recent uploads to check again.' : 'Updating live…'));
-  show(head + info + steps + reasons + buttons + '<p class="muted" style="margin:12px 0 0" id="foot">' + foot + '</p>');
+  var fileBtn = d.drive_link ? '<a class="btn outline" href="' + esc(d.drive_link) + '" target="_blank" rel="noopener" style="margin-top:12px;text-decoration:none;min-height:44px">' +
+    '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F2A44" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>View invoice file</a>' : '';
+  show(head + info + fileBtn + steps + reasons + buttons + '<p class="muted" style="margin:12px 0 0" id="foot">' + foot + '</p>' + extra);
+}
+
+function num(v) { if (v === null || v === undefined || v === '') return null; var n = Number(String(v).replace(/[^0-9.\-]/g, '')); return isNaN(n) ? null : n; }
+function fq(v) { var n = num(v); return n === null ? '–' : (n % 1 === 0 ? n.toLocaleString('en-US') : n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })); }
+function detailSections(d) {
+  var out = '';
+  var lines = d.lines || [];
+  if (lines.length) {
+    var po = !!d.po_no;
+    out += '<h3 class="sec" style="margin:18px 0 6px">' + (po ? '3-way match' : 'Invoice lines') + '</h3><div style="border:1px solid #E2E8EE;border-radius:12px;padding:2px 12px">';
+    out += lines.map(function (l) {
+      var mr = String(l.match_result || '');
+      var ok = !mr || /^OK|Fully credited|accepted/i.test(mr);
+      var icon = !po ? '' : (ok ? '<span style="color:#0B7A6E;font-weight:700">✓</span>' : '<span style="color:#B45309;font-weight:700">!</span>');
+      var facts = 'Billed ' + fq(l.qty) + ' × ' + fq(l.unit_price);
+      if (po && l.po_line) facts += ' · PO ' + fq(l.po_qty) + ' × ' + fq(l.po_price) + ' · Received ' + fq(l.received_qty);
+      return '<div style="display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #E2E8EE">' + (icon ? '<span style="width:16px;flex-shrink:0">' + icon + '</span>' : '') +
+        '<span style="flex:1;min-width:0"><span style="display:block;font-weight:600;font-size:14px">' + esc(l.po_item || l.description || ('Line ' + l.line_no)) + '</span>' +
+        '<span class="muted" style="display:block;font-size:12px;margin-top:2px">' + esc(facts) + '</span>' +
+        (po && mr ? '<span style="display:block;font-size:12px;margin-top:2px;color:' + (ok ? '#166534' : '#92400E') + '">' + esc(mr) + '</span>' : '') + '</span>' +
+        '<span style="font-weight:600;font-size:13px;white-space:nowrap">' + fq(l.line_net) + '</span></div>';
+    }).join('').replace(/border-bottom:1px solid #E2E8EE">(?![\s\S]*border-bottom:1px solid #E2E8EE">)/, '">') + '</div>';
+  }
+  var rows = [
+    ['Vendor VAT no.', d.vendor_vat], ['Invoice date', d.inv_date], ['Due date', d.due_date],
+    ['Subtotal', d.subtotal !== undefined && d.subtotal !== '' ? (d.currency || 'SAR') + ' ' + money(d.subtotal) : ''],
+    ['VAT', d.vat_amount !== undefined && d.vat_amount !== '' ? (d.currency || 'SAR') + ' ' + money(d.vat_amount) : ''],
+    ['Net payable', d.net_payable !== undefined && d.net_payable !== '' && Number(d.net_payable) !== Number(d.total) ? (d.currency || 'SAR') + ' ' + money(d.net_payable) : ''],
+    ['GL account', d.gl_account], ['Cost centre', d.cost_centre], ['Result', d.match_result],
+    ['Decided by', d.ap_action_by ? d.ap_action_by + (d.ap_action_at ? ' · ' + String(d.ap_action_at).slice(0, 16) : '') : ''],
+    ['Came in by', SOURCE[d.source] || d.source]
+  ].filter(function (r) { return r[1]; });
+  if (rows.length) {
+    out += '<h3 class="sec" style="margin:18px 0 6px">Read by AI</h3><div style="border:1px solid #E2E8EE;border-radius:12px;padding:2px 12px">' +
+      rows.map(function (r, i) { return '<div style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;font-size:14px' + (i < rows.length - 1 ? ';border-bottom:1px solid #E2E8EE' : '') + '"><span class="muted" style="font-size:14px">' + r[0] + '</span><span style="font-weight:600;text-align:right">' + esc(r[1]) + '</span></div>'; }).join('') + '</div>';
+  }
+  return out;
 }
 
 // ---- decisions: Approve / Reject / Ask vendor, same as the Telegram buttons ----
@@ -490,7 +536,7 @@ $('list').addEventListener('click', function (e) {
   var x = all[Number(b.getAttribute('data-i'))]; if (!x) return;
   view('detail');
   renderStatus(Object.assign({ found: true }, x), x.file_name);
-  if (EARLY.indexOf(x.status || 'Received') !== -1) track(x.reference, x.file_name);
+  if (EARLY.indexOf(x.status || 'Received') !== -1) track(x.reference, x.file_name); else loadDetail(x.reference, x.file_name);
 });
 $('backToList').onclick = function () { view('list'); loadList(); };
 
@@ -545,7 +591,7 @@ $('activity').addEventListener('click', function (e) {
   var b = e.target.closest('button[data-i]'); if (!b) return;
   var x = all[Number(b.getAttribute('data-i'))]; if (!x) return;
   view('detail'); renderStatus(Object.assign({ found: true }, x), x.file_name);
-  if (EARLY.indexOf(x.status || 'Received') !== -1) track(x.reference, x.file_name);
+  if (EARLY.indexOf(x.status || 'Received') !== -1) track(x.reference, x.file_name); else loadDetail(x.reference, x.file_name);
 });
 var fromAppr = false;
 function openList(f, appr) { filterKey = f || 'all'; fromAppr = !!appr; view('list'); drawChips(); drawList(); loadList(); }
