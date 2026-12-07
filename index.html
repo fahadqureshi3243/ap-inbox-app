@@ -93,6 +93,38 @@
   .bub.ai ul{margin:4px 0;padding-left:18px}
   .askbar{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 84px);display:flex;gap:8px;background:var(--bg);padding:8px 0}
   .askbar input{flex:1;min-height:48px;border:1px solid #C3CDD6;border-radius:24px;padding:0 16px;font:400 16px Inter,sans-serif;color:var(--ink);background:#fff;min-width:0}
+  .desk-only{display:none!important}
+  .dl{display:none}
+  #aiDrawer{position:fixed;top:0;right:0;bottom:0;width:420px;max-width:100vw;background:var(--bg);border-left:1px solid var(--line);box-shadow:-8px 0 24px rgba(15,42,68,.12);z-index:20;display:flex;flex-direction:column}
+  #aiDrawer .dh{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;background:var(--navy);color:#fff}
+  #aiDrawer .db{flex:1;overflow-y:auto;padding:14px 16px}
+  #aiDrawer .askbar{bottom:0}
+  #aiDrawer #ai .askbar{bottom:0}
+  @media (min-width:1024px){
+    body{padding-left:248px}
+    .desk-only{display:revert!important}
+    .dl{display:inline}
+    header{padding-left:32px;padding-right:32px}
+    main{max-width:1240px;padding:24px 32px 40px}
+    nav.tabs{top:0;bottom:0;right:auto;width:248px;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:4px;border-top:none;border-right:1px solid var(--line);padding:18px 14px}
+    nav.tabs button{flex:none;max-width:none;flex-direction:row;justify-content:flex-start;gap:12px;padding:0 14px;min-height:46px;font-size:14px}
+    nav.tabs .up{flex:none;width:auto;max-width:none;height:46px;min-height:46px;border-radius:12px;margin:6px 0 10px;box-shadow:none;justify-content:center;font-weight:700}
+    nav.tabs .up svg{width:20px;height:20px}
+    nav.tabs .brand{display:flex!important;align-items:center;gap:10px;padding:4px 10px 16px;font:700 18px 'Space Grotesk',Inter,sans-serif;color:var(--navy)}
+    nav.tabs .grp{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:14px 14px 4px}
+    .kpis{grid-template-columns:repeat(6,minmax(0,1fr))}
+    #homeTiles{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))}
+    #homeLower{display:grid!important;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}
+    #invSplit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:16px;align-items:start}
+    #sidePanel{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto}
+    #list .inv.sel{background:var(--soft)}
+    #appr:not(.hide) #apprList{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+    #uploader:not(.hide){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+    #uploader > .drop{padding:48px 24px}
+    #ai .askbar{bottom:0}
+    nav.tabs button.desk-only{display:flex!important}
+    #bulkBar,#homeCharts{display:flex!important}
+  }
   .back{display:inline-flex;align-items:center;gap:4px;min-height:44px;border:none;background:none;color:var(--teal);font:600 15px Inter,sans-serif;cursor:pointer;padding:0}
 </style>
 </head>
@@ -120,15 +152,23 @@
   <!-- Home -->
   <section id="home" class="hide" style="display:flex;flex-direction:column;gap:16px">
     <div class="kpis" id="kpis"><p class="muted">Loading…</p></div>
-    <div style="display:flex;flex-direction:column;gap:10px">
+    <div id="homeTiles" style="display:flex;flex-direction:column;gap:10px">
       <button class="kpi" id="qaAppr" style="min-height:64px;flex-direction:row;align-items:center;gap:12px;width:100%"><span style="width:38px;height:38px;border-radius:10px;background:#E6F4F2;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B7A6E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><span><b style="display:block;font-size:14px">Approvals</b><span class="note" id="qaApprN">waiting</span></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6B7A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left:auto;flex-shrink:0"><path d="M9 18l6-6-6-6"/></svg></button>
       <button class="kpi" id="qaExc" style="min-height:64px;flex-direction:row;align-items:center;gap:12px;width:100%"><span style="width:38px;height:38px;border-radius:10px;background:#FEF3C7;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span><span><b style="display:block;font-size:14px">Exceptions</b><span class="note" id="qaExcN">by type</span></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6B7A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left:auto;flex-shrink:0"><path d="M9 18l6-6-6-6"/></svg></button>
       <button class="kpi" id="qaMatch" style="min-height:64px;flex-direction:row;align-items:center;gap:12px;width:100%"><span style="width:38px;height:38px;border-radius:10px;background:#E6F4F2;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B7A6E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18"/></svg></span><span><b style="display:block;font-size:14px">Match summary</b><span class="note" id="qaMatchN">invoice ↔ PO ↔ GRN for every invoice</span></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6B7A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left:auto;flex-shrink:0"><path d="M9 18l6-6-6-6"/></svg></button>
       <button class="kpi" id="qaVend" style="min-height:64px;flex-direction:row;align-items:center;gap:12px;width:100%"><span style="width:38px;height:38px;border-radius:10px;background:#E3EAF1;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F2A44" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span><span><b style="display:block;font-size:14px">Vendors</b><span class="note" id="qaVendN">open balances and overdue</span></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6B7A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left:auto;flex-shrink:0"><path d="M9 18l6-6-6-6"/></svg></button>
     </div>
     <div class="card" id="dueSoon" style="display:none"></div>
-    <div style="display:flex;justify-content:space-between;align-items:center"><h2 class="sec" style="margin:0">Recent activity</h2><button class="back" id="homeReload">Refresh</button></div>
-    <div class="card" id="activity" style="padding:4px 16px"><p class="muted" style="margin:12px 0">Loading…</p></div>
+    <div id="homeLower" style="display:flex;flex-direction:column;gap:16px">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center"><h2 class="sec" style="margin:0">Recent activity</h2><button class="back" id="homeReload">Refresh</button></div>
+        <div class="card" id="activity" style="padding:4px 16px"><p class="muted" style="margin:12px 0">Loading…</p></div>
+      </div>
+      <div class="desk-only" style="flex-direction:column;gap:16px" id="homeCharts">
+        <div class="card"><h2 class="sec" style="margin:0 0 10px">What we owe by age</h2><div id="aging"></div></div>
+        <div class="card"><h2 class="sec" style="margin:0 0 10px">Top vendors by open balance</h2><div id="topVend"></div></div>
+      </div>
+    </div>
   </section>
 
   <!-- Upload -->
@@ -137,6 +177,7 @@
       <span class="bubble"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0B7A6E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span>
       <div style="font-weight:600;font-size:16px">Add a vendor invoice</div>
       <div class="muted">PDF, JPG, PNG or ZATCA XML · one invoice per file</div>
+      <div class="muted desk-only" style="font-size:13px">On a computer you can drag several files here at once.</div>
       <button class="btn primary" id="photoBtn">
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
         Take photo
@@ -146,14 +187,16 @@
         Choose file
       </button>
       <input class="sr" type="file" id="photoIn" accept="image/*" capture="environment" aria-label="Take photo">
-      <input class="sr" type="file" id="fileIn" accept=".pdf,.jpg,.jpeg,.png,.webp,.xml,application/pdf,image/*,text/xml,application/xml" aria-label="Choose file">
+      <input class="sr" type="file" id="fileIn" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.xml,application/pdf,image/*,text/xml,application/xml" aria-label="Choose file">
     </div>
 
+    <div id="upRight" style="display:flex;flex-direction:column;gap:16px">
     <div id="result" class="card hide" aria-live="polite"></div>
 
-    <h2 class="sec">Recent uploads</h2>
-    <div class="card" id="recent" style="padding:4px 16px"><p class="muted" style="margin:12px 0">Nothing yet.</p></div>
-    <p class="muted" style="margin:0">Also works from Gmail, the n8n form and Telegram — every invoice lands in the same Invoice List.</p>
+      <h2 class="sec">Recent uploads</h2>
+      <div class="card" id="recent" style="padding:4px 16px"><p class="muted" style="margin:12px 0">Nothing yet.</p></div>
+      <p class="muted" style="margin:0">Also works from Gmail, the n8n form and Telegram — every invoice lands in the same Invoice List.</p>
+      </div>
   </section>
 
   <!-- All invoices -->
@@ -161,12 +204,16 @@
     <label class="search" for="q"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6B7A" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span class="sr">Search invoices</span><input id="q" type="search" placeholder="Search vendor, invoice no. or PO" autocomplete="off"></label>
     <div class="chips" id="chips" role="group" aria-label="Filter by status"></div>
     <div style="display:flex;justify-content:space-between;align-items:center"><span class="muted" id="listInfo">Loading…</span><button class="back" id="reload" aria-label="Refresh list">Refresh</button></div>
-    <div class="card" id="list" style="padding:0;overflow:hidden"></div>
+    <div id="invSplit">
+      <div class="card" id="list" style="padding:0;overflow:hidden"></div>
+      <div class="card desk-only" id="sidePanel" aria-live="polite"><p class="muted" style="margin:0">Select an invoice on the left to see its details, match and decision buttons here.</p></div>
+    </div>
   </section>
 
   <!-- Approvals -->
   <section id="appr" class="hide" style="display:flex;flex-direction:column;gap:12px">
     <div style="display:flex;justify-content:space-between;align-items:center"><span class="muted" id="apprInfo">Loading…</span><button class="back" id="apprReload">Refresh</button></div>
+    <div class="card desk-only" id="bulkBar" style="align-items:center;justify-content:space-between;gap:12px;position:sticky;top:12px;z-index:3"><span id="bulkInfo" style="font-size:14px">Tick invoices to approve several at once.</span><span style="display:flex;gap:8px"><button class="back" id="bulkAll">Select all</button><button id="bulkGo" disabled style="min-height:42px;padding:0 18px;border-radius:10px;border:none;background:#0B7A6E;color:#fff;font:600 14px Inter,sans-serif;cursor:pointer">Approve selected</button></span></div>
     <div id="apprList" style="display:flex;flex-direction:column;gap:12px"></div>
   </section>
 
@@ -226,12 +273,23 @@
 </main>
 
 <nav class="tabs hide" id="tabs" aria-label="Main">
+  <div class="brand" style="display:none"><img src="icon-192.png" alt="" width="34" height="34" style="border-radius:9px">AP Inbox</div>
   <button id="tabHome" data-view="home"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
   <button id="tabList" data-view="list"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Invoices</button>
-  <button id="tabUpload" class="up" data-view="upload" aria-label="Upload invoice"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button id="tabUpload" class="up" data-view="upload" aria-label="Upload invoice"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="dl">Upload invoices</span></button>
   <button id="tabAppr" data-view="appr"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Approvals</button>
+  <div class="grp desk-only">Review</div>
+  <button id="tabMatch" data-view="match" class="desk-only"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18"/></svg>Match summary</button>
+  <button id="tabExc" data-view="exc" class="desk-only"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>Exceptions</button>
+  <button id="tabVend" data-view="vend" class="desk-only"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Vendors</button>
+  <div class="grp desk-only">Assistant</div>
   <button id="tabAi" data-view="ai"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Ask AI</button>
 </nav>
+
+<aside id="aiDrawer" class="hide" aria-label="Ask AI">
+  <div class="dh"><b style="font:700 18px 'Space Grotesk',Inter,sans-serif">Ask AI</b><button class="icon-btn" id="aiClose" aria-label="Close Ask AI"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+  <div class="db" id="aiDrawerBody"></div>
+</aside>
 
 <script>
 // ---- settings ----
@@ -249,18 +307,21 @@ function kb(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.ma
 var cfg = { name: store('ap.name') || '', key: store('ap.key') || '' };
 
 var resultEl = null;
+var aiDrawerOpen = false;
+function isDesk() { return window.matchMedia('(min-width:1024px)').matches; }
 var VIEWS = { ai: ['ai', 'Ask AI'], match: ['match', 'Match summary'], vend: ['vend', 'Vendors'], appr: ['appr', 'Approvals'], exc: ['exc', 'Exceptions'], home: ['home', 'AP Inbox'], upload: ['uploader', 'Upload invoice'], list: ['invoices', 'Invoices'], detail: ['detail', 'Invoice'] };
 var activeTab = 'home';
 function view(name) {
   if (typeof stopTracking === 'function') stopTracking();
   $('setup').classList.add('hide');
-  Object.keys(VIEWS).forEach(function (k) { $(VIEWS[k][0]).classList.toggle('hide', k !== name); });
+  Object.keys(VIEWS).forEach(function (k) { if (k === 'ai' && aiDrawerOpen) return; $(VIEWS[k][0]).classList.toggle('hide', k !== name); });
   $('title').textContent = name === 'list' && fromAppr ? 'Approvals' : VIEWS[name][1];
   $('tabs').classList.remove('hide');
-  if (name !== 'detail') activeTab = (name === 'exc' || name === 'vend' || name === 'match') ? 'home' : name;
+  if (name !== 'detail') activeTab = (!isDesk() && (name === 'exc' || name === 'vend' || name === 'match')) ? 'home' : name;
   $('main').classList.toggle('wide', name === 'match');
-  ['tabHome', 'tabList', 'tabUpload', 'tabAppr', 'tabAi'].forEach(function (id) { $(id).setAttribute('aria-current', $(id).getAttribute('data-view') === activeTab ? 'page' : 'false'); });
+  ['tabHome', 'tabList', 'tabUpload', 'tabAppr', 'tabAi', 'tabMatch', 'tabExc', 'tabVend'].forEach(function (id) { $(id).setAttribute('aria-current', $(id).getAttribute('data-view') === activeTab ? 'page' : 'false'); });
   resultEl = name === 'detail' ? $('detailCard') : $('result');
+  if (aiDrawerOpen) $('tabAi').setAttribute('aria-current', 'page');
   window.scrollTo(0, 0);
 }
 function showScreen() {
@@ -307,12 +368,15 @@ function drawRecent() {
 // ---- picking a file ----
 $('photoBtn').onclick = function () { $('photoIn').click(); };
 $('fileBtn').onclick = function () { $('fileIn').click(); };
-$('photoIn').onchange = function () { if (this.files[0]) send(this.files[0]); this.value = ''; };
-$('fileIn').onchange = function () { if (this.files[0]) send(this.files[0]); this.value = ''; };
+$('photoIn').onchange = function () { if (this.files[0]) enqueue([this.files[0]]); this.value = ''; };
+$('fileIn').onchange = function () { if (this.files.length) enqueue(this.files); this.value = ''; };
+var upQueue = [], upBusy = false, upTotal = 0, upDone = 0;
+function enqueue(files) { var l = Array.prototype.slice.call(files); upQueue = upQueue.concat(l); upTotal += l.length; if (!upBusy) nextUpload(); }
+function nextUpload() { var f = upQueue.shift(); if (!f) { upBusy = false; upTotal = 0; upDone = 0; return; } upBusy = true; upDone += 1; send(f); }
 var drop = $('drop');
 ['dragenter', 'dragover'].forEach(function (e) { drop.addEventListener(e, function (ev) { ev.preventDefault(); drop.classList.add('over'); }); });
 ['dragleave', 'drop'].forEach(function (e) { drop.addEventListener(e, function (ev) { ev.preventDefault(); drop.classList.remove('over'); }); });
-drop.addEventListener('drop', function (ev) { var f = ev.dataTransfer.files[0]; if (f) send(f); });
+drop.addEventListener('drop', function (ev) { if (ev.dataTransfer.files.length) enqueue(ev.dataTransfer.files); });
 
 // Phone photos are often 5–10 MB: shrink them to a sharp 2200px JPEG before sending
 function shrinkImage(file) {
@@ -343,9 +407,9 @@ function step(label, state) {
 function show(html) { var r = resultEl || $('result'); r.innerHTML = html; r.classList.remove('hide'); }
 
 function send(original) {
-  if (!navigator.onLine) { show('<b style="color:#991B1B">You are offline.</b><div class="muted">Connect to the internet and try again.</div>'); return; }
+  if (!navigator.onLine) { show('<b style="color:#991B1B">You are offline.</b><div class="muted">Connect to the internet and try again.</div>'); upQueue = []; upBusy = false; upTotal = 0; upDone = 0; return; }
   setButtons(false);
-  show('<div style="display:flex;justify-content:space-between;align-items:center"><b>Sending…</b><span class="pill warn">Uploading</span></div><div class="muted" style="margin-top:6px">' + esc(original.name) + '</div><div class="bar"><i id="prog"></i></div>');
+  show('<div style="display:flex;justify-content:space-between;align-items:center"><b>Sending' + (upTotal > 1 ? ' ' + upDone + ' of ' + upTotal : '') + '…</b><span class="pill warn">Uploading</span></div><div class="muted" style="margin-top:6px">' + esc(original.name) + '</div><div class="bar"><i id="prog"></i></div>');
   shrinkImage(original).then(function (file) {
     if (file.size > MAX_BYTES) { fail(file.name, 'File is larger than 10 MB.'); return; }
     var fd = new FormData();
@@ -372,6 +436,7 @@ function when() { var d = new Date(); return d.toLocaleDateString('en-GB', { day
 
 function done(file, data) {
   setButtons(true);
+  setTimeout(nextUpload, 400);
   if (data.duplicate) {
     show('<div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#92400E;font-size:16px">Already received</b><span class="pill warn">Duplicate</span></div>' +
       '<div style="font-size:14px;line-height:1.5;margin-top:8px">' + esc(file.name) + '<br>On file as <b>' + esc(data.reference) + '</b>. It was not entered again.</div>');
@@ -553,6 +618,7 @@ $('recent').addEventListener('click', function (e) {
 
 function fail(name, msg) {
   setButtons(true);
+  setTimeout(nextUpload, 400);
   show('<div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#991B1B;font-size:16px">Not sent</b><span class="pill err">Failed</span></div><div style="font-size:14px;line-height:1.5;margin-top:8px">' + esc(msg) + '</div>');
   addRecent({ file: name, error: msg.split('.')[0], state: 'fail', when: when() });
 }
@@ -1097,6 +1163,134 @@ $('aiForm').addEventListener('submit', function (e) { e.preventDefault(); ask($(
 $('aiSuggest').addEventListener('click', function (e) { var b = e.target.closest('button[data-q]'); if (b) ask(b.getAttribute('data-q')); });
 $('aiClear').onclick = function () { chat = []; saveChat(); drawChat(); };
 $('tabAi').onclick = function () { view('ai'); drawChat(); peekLeft(); window.scrollTo(0, document.body.scrollHeight); };
+
+// ======== Laptop / computer layout (1024 px and wider). The phone layout is unchanged. ========
+$('tabMatch').onclick = function () { openMatch(); };
+$('tabExc').onclick = function () { openExc(); };
+$('tabVend').onclick = function () { openVend(); };
+
+// Home: what we owe by age, and top vendors
+function renderHomeCharts() {
+  if (!$('aging')) return;
+  var today = new Date(); today.setHours(0, 0, 0, 0);
+  var B = [['Not due yet', 0, '#0B7A6E'], ['1–30 days late', 0, '#F59E0B'], ['31–60 days late', 0, '#EA580C'], ['61–90 days late', 0, '#DC2626'], ['Over 90 days late', 0, '#991B1B']];
+  var cnt = [0, 0, 0, 0, 0];
+  all.forEach(function (x) {
+    if (NOT_OWED.indexOf(x.status) !== -1 || x.doc_type === 'credit_note') return;
+    var d = day(x.due_date), a = amt(x), k = 0;
+    if (d && d < today) { var late = Math.round((today - d) / 864e5); k = late <= 30 ? 1 : late <= 60 ? 2 : late <= 90 ? 3 : 4; }
+    B[k][1] += a; cnt[k] += 1;
+  });
+  var mx = Math.max.apply(null, B.map(function (b) { return b[1]; })) || 1;
+  $('aging').innerHTML = B.map(function (b, i) {
+    return '<div style="display:grid;grid-template-columns:130px 1fr 110px;gap:10px;align-items:center;padding:6px 0;font-size:13px"><span>' + b[0] + '</span>' +
+      '<span style="background:#EEF2F5;border-radius:6px;height:14px;overflow:hidden"><span style="display:block;height:100%;width:' + Math.round(b[1] / mx * 100) + '%;background:' + b[2] + ';border-radius:6px"></span></span>' +
+      '<span style="text-align:right"><b>' + sar(b[1]) + '</b> <span class="muted" style="font-size:11px">· ' + cnt[i] + '</span></span></div>';
+  }).join('');
+  var vs = vendorSummary().list.slice().sort(function (a, b) { return b.balance - a.balance; }).slice(0, 6);
+  var vm = vs.length ? vs[0].balance || 1 : 1;
+  $('topVend').innerHTML = vs.length ? vs.map(function (v) {
+    return '<button class="act" data-vk="' + esc(v.key) + '" style="display:grid;grid-template-columns:150px 1fr 100px;gap:10px;align-items:center;padding:7px 0;font-size:13px"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left">' + esc(v.name) + '</span>' +
+      '<span style="background:#EEF2F5;border-radius:6px;height:14px;overflow:hidden"><span style="display:block;height:100%;width:' + Math.round(v.balance / vm * 100) + '%;background:' + (v.overdue ? '#DC2626' : '#0F2A44') + ';border-radius:6px"></span></span>' +
+      '<span style="text-align:right;font-weight:700">' + sar(v.balance) + '</span></button>';
+  }).join('') : '<p class="muted" style="margin:0">No open balances.</p>';
+}
+$('topVend').addEventListener('click', function (e) { var b = e.target.closest('button[data-vk]'); if (!b) return; openVend(); vendSel = b.getAttribute('data-vk'); drawVend(); });
+var _renderHome = renderHome;
+renderHome = function () { _renderHome(); renderHomeCharts(); };
+
+// Invoices: on a laptop the detail opens in the panel on the right, the list stays
+$('list').addEventListener('click', function (e) {
+  if (!isDesk()) return;
+  var b = e.target.closest('button[data-i]'); if (!b) return;
+  e.stopImmediatePropagation();
+  var x = all[Number(b.getAttribute('data-i'))]; if (!x) return;
+  $('list').querySelectorAll('.inv.sel').forEach(function (n) { n.classList.remove('sel'); });
+  b.classList.add('sel');
+  stopTracking();
+  resultEl = $('sidePanel');
+  renderStatus(Object.assign({ found: true }, x), x.file_name);
+  if (EARLY.indexOf(x.status || 'Received') !== -1) track(x.reference, x.file_name); else loadDetail(x.reference, x.file_name);
+}, true);
+$('sidePanel').addEventListener('click', onDecisionClick);
+
+// Approvals: tick several and approve them together
+var bulkSel = {};
+function bulkUpdate() {
+  var refs = Object.keys(bulkSel), sum = refs.reduce(function (a, r) { return a + bulkSel[r]; }, 0);
+  $('bulkInfo').innerHTML = refs.length ? '<b>' + refs.length + ' selected</b> · ' + sar(sum) : 'Tick invoices to approve several at once.';
+  $('bulkGo').disabled = !refs.length;
+  $('bulkGo').textContent = refs.length ? 'Approve ' + refs.length + ' selected' : 'Approve selected';
+}
+var _drawAppr = drawAppr;
+drawAppr = function () {
+  _drawAppr();
+  var live = {};
+  $('apprList').querySelectorAll('[data-card]').forEach(function (card) {
+    var x = all[Number(card.getAttribute('data-card'))]; if (!x) return;
+    live[x.reference] = 1;
+    card.insertAdjacentHTML('afterbegin', '<label class="desk-only" style="font-size:13px;cursor:pointer;display:flex;align-items:center;gap:8px"><input type="checkbox" data-bulk="' + esc(x.reference) + '" data-amt="' + amt(x) + '"' + (bulkSel[x.reference] !== undefined ? ' checked' : '') + ' style="width:18px;height:18px;accent-color:#0B7A6E">Select</label>');
+  });
+  Object.keys(bulkSel).forEach(function (r) { if (!live[r]) delete bulkSel[r]; });
+  bulkUpdate();
+};
+$('apprList').addEventListener('change', function (e) {
+  var c = e.target.closest('input[data-bulk]'); if (!c) return;
+  if (c.checked) bulkSel[c.getAttribute('data-bulk')] = Number(c.getAttribute('data-amt')) || 0; else delete bulkSel[c.getAttribute('data-bulk')];
+  bulkUpdate();
+});
+$('bulkAll').onclick = function () {
+  var boxes = $('apprList').querySelectorAll('input[data-bulk]'), allOn = Array.prototype.every.call(boxes, function (b) { return b.checked; });
+  boxes.forEach(function (b) { b.checked = !allOn; if (b.checked) bulkSel[b.getAttribute('data-bulk')] = Number(b.getAttribute('data-amt')) || 0; else delete bulkSel[b.getAttribute('data-bulk')]; });
+  bulkUpdate();
+};
+$('bulkGo').onclick = function () {
+  var refs = Object.keys(bulkSel); if (!refs.length) return;
+  $('bulkGo').disabled = true;
+  var done = 0, failed = 0;
+  (function step() {
+    var r = refs.shift();
+    if (!r) { $('bulkInfo').innerHTML = '<b style="color:#166534">' + done + ' approved ✓</b>' + (failed ? ' · <b style="color:#991B1B">' + failed + ' failed</b>' : '') + ' · updating…'; bulkSel = {}; setTimeout(loadList, 3500); return; }
+    $('bulkInfo').textContent = 'Approving ' + (done + failed + 1) + ' of ' + (done + failed + 1 + refs.length) + '…';
+    postDecision(r, 'ok').then(function (ok) { if (ok) done += 1; else failed += 1; step(); });
+  })();
+};
+
+// Ask AI: on a laptop it opens as a panel on the right that stays open while you work
+function openAiDrawer() {
+  aiDrawerOpen = true;
+  $('aiDrawerBody').appendChild($('ai'));
+  $('ai').classList.remove('hide');
+  $('aiDrawer').classList.remove('hide');
+  $('tabAi').setAttribute('aria-current', 'page');
+  drawChat(); peekLeft();
+  setTimeout(function () { $('aiQ').focus(); $('aiDrawerBody').scrollTop = $('aiDrawerBody').scrollHeight; }, 50);
+}
+function closeAiDrawer() {
+  aiDrawerOpen = false;
+  $('aiDrawer').classList.add('hide');
+  $('main').appendChild($('ai'));
+  $('ai').classList.add('hide');
+  $('tabAi').setAttribute('aria-current', 'false');
+}
+$('aiClose').onclick = closeAiDrawer;
+var _tabAi = $('tabAi').onclick;
+$('tabAi').onclick = function () {
+  if (isDesk()) { if (aiDrawerOpen) closeAiDrawer(); else openAiDrawer(); return; }
+  if (aiDrawerOpen) closeAiDrawer();
+  _tabAi();
+};
+// keep the chat scrolled to the newest answer inside the panel
+var _drawChat = drawChat;
+drawChat = function () { _drawChat(); if (aiDrawerOpen) setTimeout(function () { $('aiDrawerBody').scrollTop = $('aiDrawerBody').scrollHeight; }, 30); };
+
+// Switching between laptop and phone sizes (e.g. resizing the window)
+var wasDesk = isDesk();
+window.addEventListener('resize', function () {
+  var d = isDesk(); if (d === wasDesk) return; wasDesk = d;
+  if (!d && aiDrawerOpen) closeAiDrawer();
+  if (!$('invoices').classList.contains('hide')) { resultEl = $('result'); }
+});
 
 showScreen(); drawRecent();
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
