@@ -801,7 +801,12 @@ $('vendList').addEventListener('click', function (e) {
 });
 
 showScreen(); drawRecent();
-if ('serviceWorker' in navigator && location.protocol === 'https:') { navigator.serviceWorker.register('sw.js').catch(function () {}); }
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) { reg.update(); }).catch(function () {});
+  // when a new version takes over, reload once so the new screens show straight away
+  var reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', function () { if (!reloaded) { reloaded = true; location.reload(); } });
+}
 </script>
 </body>
 </html>

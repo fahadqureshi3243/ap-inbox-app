@@ -1,6 +1,6 @@
 // AP Inbox service worker: keeps the app shell available so it opens like an app.
 // Uploads always go straight to n8n (never cached).
-const CACHE = 'ap-inbox-v9';
+const CACHE = 'ap-inbox-v10';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
@@ -16,7 +16,8 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   // Network first, so a new version shows up straight away; cache when offline
   e.respondWith(
-    fetch(req).then((res) => {
+    // no-cache: always ask GitHub for the newest copy (it caches pages for 10 minutes otherwise)
+    fetch(req, { cache: 'no-cache' }).then((res) => {
       const copy = res.clone();
       caches.open(CACHE).then((c) => c.put(req, copy));
       return res;
