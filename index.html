@@ -68,6 +68,25 @@
   .kpi .note{font-size:12px;color:var(--muted)}
   .act{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);width:100%;background:none;border-left:none;border-right:none;border-top:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
   .act:last-child{border-bottom:none}
+  main.wide{max-width:1240px}
+  .mrow{border-bottom:1px solid var(--line)}
+  .mrow:last-child{border-bottom:none}
+  .mhead{width:100%;display:grid;grid-template-columns:minmax(0,1fr) 30px 30px 30px 34px 92px;gap:4px;align-items:center;padding:10px 12px;border:none;background:#fff;text-align:left;font:inherit;color:inherit;cursor:pointer}
+  .mhead.th{background:#F8FAFB;cursor:default;padding:9px 12px}
+  .mhead .ic{display:flex;justify-content:center}
+  .why{display:block;font-size:11px;color:var(--muted);margin-top:5px;line-height:1.35;grid-column:1 / -1}
+  .mx{padding:4px 12px 14px;background:#FBFCFD;border-top:1px dashed var(--line)}
+  table.mt{width:100%;border-collapse:collapse;font-size:13px}
+  table.mt th{position:sticky;top:0;background:#F8FAFB;text-align:left;font-size:11px;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);padding:10px 8px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap}
+  table.mt td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  table.mt tr.r{cursor:pointer}
+  table.mt tr.r:hover td{background:#F8FAFB}
+  table.mt td.n,table.mt th.n{text-align:right;white-space:nowrap}
+  table.mt td.c,table.mt th.c{text-align:center}
+  .sub{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
+  .sub th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);padding:6px 6px;border-bottom:1px solid var(--line)}
+  .sub td{padding:7px 6px;border-bottom:1px solid var(--line)}
+  .sub td.n,.sub th.n{text-align:right}
   .back{display:inline-flex;align-items:center;gap:4px;min-height:44px;border:none;background:none;color:var(--teal);font:600 15px Inter,sans-serif;cursor:pointer;padding:0}
 </style>
 </head>
@@ -79,7 +98,7 @@
   </button>
 </header>
 
-<main>
+<main id="main">
   <!-- One-time setup -->
   <section id="setup" class="card hide">
     <h2 style="margin:0;font:700 18px 'Space Grotesk',Inter,sans-serif">Set up AP Inbox</h2>
@@ -98,6 +117,7 @@
     <div style="display:flex;flex-direction:column;gap:10px">
       <button class="kpi" id="qaAppr" style="min-height:64px;flex-direction:row;align-items:center;gap:12px;width:100%"><span style="width:38px;height:38px;border-radius:10px;background:#E6F4F2;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B7A6E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><span><b style="display:block;font-size:14px">Approvals</b><span class="note" id="qaApprN">waiting</span></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6B7A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left:auto;flex-shrink:0"><path d="M9 18l6-6-6-6"/></svg></button>
       <button class="kpi" id="qaExc" style="min-height:64px;flex-direction:row;align-items:center;gap:12px;width:100%"><span style="width:38px;height:38px;border-radius:10px;background:#FEF3C7;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span><span><b style="display:block;font-size:14px">Exceptions</b><span class="note" id="qaExcN">by type</span></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6B7A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left:auto;flex-shrink:0"><path d="M9 18l6-6-6-6"/></svg></button>
+      <button class="kpi" id="qaMatch" style="min-height:64px;flex-direction:row;align-items:center;gap:12px;width:100%"><span style="width:38px;height:38px;border-radius:10px;background:#E6F4F2;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B7A6E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18"/></svg></span><span><b style="display:block;font-size:14px">Match summary</b><span class="note" id="qaMatchN">invoice ↔ PO ↔ GRN for every invoice</span></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6B7A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left:auto;flex-shrink:0"><path d="M9 18l6-6-6-6"/></svg></button>
       <button class="kpi" id="qaVend" style="min-height:64px;flex-direction:row;align-items:center;gap:12px;width:100%"><span style="width:38px;height:38px;border-radius:10px;background:#E3EAF1;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F2A44" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span><span><b style="display:block;font-size:14px">Vendors</b><span class="note" id="qaVendN">open balances and overdue</span></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6B7A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left:auto;flex-shrink:0"><path d="M9 18l6-6-6-6"/></svg></button>
     </div>
     <div class="card" id="dueSoon" style="display:none"></div>
@@ -151,6 +171,21 @@
     <div id="excList" style="display:flex;flex-direction:column;gap:12px"></div>
   </section>
 
+  <!-- Match summary -->
+  <section id="match" class="hide" style="display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <button class="back" id="matchBack"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Home</button>
+      <span style="display:flex;gap:14px"><button class="back" id="matchCsv">Download for Excel</button><button class="back" id="matchReload">Refresh</button></span>
+    </div>
+    <div class="card" id="matchStats" style="padding:12px 8px;display:flex"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+      <div class="chips" id="matchChips" role="group" aria-label="Filter"></div>
+      <label class="search" for="mq" style="min-height:40px;flex:1;min-width:200px;max-width:340px"><span class="sr">Search</span><input id="mq" type="search" placeholder="Search vendor, invoice or PO" autocomplete="off" style="font-size:14px"></label>
+    </div>
+    <div class="muted" style="display:flex;gap:12px;flex-wrap:wrap;font-size:11px" id="matchLegend"></div>
+    <div class="card" id="matchList" style="padding:0;overflow:auto"></div>
+  </section>
+
   <!-- Vendors -->
   <section id="vend" class="hide" style="display:flex;flex-direction:column;gap:12px">
     <button class="back" id="vendBack"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span id="vendBackTxt">Home</span></button>
@@ -189,7 +224,7 @@ function kb(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.ma
 var cfg = { name: store('ap.name') || '', key: store('ap.key') || '' };
 
 var resultEl = null;
-var VIEWS = { vend: ['vend', 'Vendors'], appr: ['appr', 'Approvals'], exc: ['exc', 'Exceptions'], home: ['home', 'AP Inbox'], upload: ['uploader', 'Upload invoice'], list: ['invoices', 'Invoices'], detail: ['detail', 'Invoice'] };
+var VIEWS = { match: ['match', 'Match summary'], vend: ['vend', 'Vendors'], appr: ['appr', 'Approvals'], exc: ['exc', 'Exceptions'], home: ['home', 'AP Inbox'], upload: ['uploader', 'Upload invoice'], list: ['invoices', 'Invoices'], detail: ['detail', 'Invoice'] };
 var activeTab = 'home';
 function view(name) {
   if (typeof stopTracking === 'function') stopTracking();
@@ -197,7 +232,8 @@ function view(name) {
   Object.keys(VIEWS).forEach(function (k) { $(VIEWS[k][0]).classList.toggle('hide', k !== name); });
   $('title').textContent = name === 'list' && fromAppr ? 'Approvals' : VIEWS[name][1];
   $('tabs').classList.remove('hide');
-  if (name !== 'detail') activeTab = (name === 'exc' || name === 'vend') ? 'home' : name;
+  if (name !== 'detail') activeTab = (name === 'exc' || name === 'vend' || name === 'match') ? 'home' : name;
+  $('main').classList.toggle('wide', name === 'match');
   ['tabHome', 'tabList', 'tabUpload', 'tabAppr'].forEach(function (id) { $(id).setAttribute('aria-current', $(id).getAttribute('data-view') === activeTab ? 'page' : 'false'); });
   resultEl = name === 'detail' ? $('detailCard') : $('result');
   window.scrollTo(0, 0);
@@ -518,7 +554,7 @@ function loadList() {
       if (res.status === 401) { $('listInfo').textContent = 'App key is wrong. Open settings (top right) and paste it again.'; return; }
       if (!res.d.ok) { $('listInfo').textContent = 'Could not load the list. Tap Refresh.'; return; }
       all = res.d.list || [];
-      drawChips(); drawList(); renderHome(); if (!$('vend').classList.contains('hide')) drawVend(); if (activeTab === 'appr' && !$('appr').classList.contains('hide')) drawAppr(); if (!$('exc').classList.contains('hide')) drawExc();
+      drawChips(); drawList(); renderHome(); if (!$('match').classList.contains('hide')) drawMatch(); if (!$('vend').classList.contains('hide')) drawVend(); if (activeTab === 'appr' && !$('appr').classList.contains('hide')) drawAppr(); if (!$('exc').classList.contains('hide')) drawExc();
     })
     .catch(function () { $('listInfo').textContent = 'Could not reach n8n. Check your connection and tap Refresh.'; });
 }
@@ -566,7 +602,7 @@ $('list').addEventListener('click', function (e) {
   if (EARLY.indexOf(x.status || 'Received') !== -1) track(x.reference, x.file_name); else loadDetail(x.reference, x.file_name);
 });
 var backTo = 'list';
-$('backToList').onclick = function () { if (backTo === 'vend') { view('vend'); drawVend(); loadList(); } else if (backTo === 'appr') openAppr(); else if (backTo === 'exc') { view('exc'); drawExc(); loadList(); } else { view('list'); loadList(); } };
+$('backToList').onclick = function () { if (backTo === 'match') { view('match'); drawMatch(); } else if (backTo === 'vend') { view('vend'); drawVend(); loadList(); } else if (backTo === 'appr') openAppr(); else if (backTo === 'exc') { view('exc'); drawExc(); loadList(); } else { view('list'); loadList(); } };
 
 // ---- Home: the money view ----
 var OPEN_PAYABLE = ['Matched', 'Approved'];
@@ -597,6 +633,8 @@ function renderHome() {
   var nDec = all.filter(function (x) { return DECIDE.indexOf(x.status) !== -1; }).length;
   $('qaExcN').textContent = nDec ? nDec + (nDec === 1 ? ' invoice · ' : ' invoices · ') + nExc + (nExc === 1 ? ' type' : ' types') : 'none ✓';
   var vs = vendorSummary(); $('qaVendN').textContent = vs.list.length ? vs.list.length + (vs.list.length === 1 ? ' vendor · ' : ' vendors · ') + sar(vs.owed) + ' owed' + (vs.overdueVendors ? ' · ' + vs.overdueVendors + ' overdue' : '') : 'no open balances';
+  var nIss = all.filter(function (x) { return ['Replaced', 'Cancelled'].indexOf(x.status) === -1 && hasIssue(x); }).length;
+  $('qaMatchN').textContent = all.length + ' invoices · ' + (nIss ? nIss + ' with issues' : 'no issues ✓');
   $('qaApprN').textContent = nDec ? nDec + ' waiting' : 'all clear ✓';
   if (dueSoon.length) {
     $('dueSoon').style.display = '';
@@ -799,6 +837,190 @@ $('vendList').addEventListener('click', function (e) {
   var x = all[Number(b.getAttribute('data-i'))]; if (!x) return;
   backTo = 'vend'; view('detail'); renderStatus(Object.assign({ found: true }, x), x.file_name); loadDetail(x.reference, x.file_name);
 });
+
+// ---- Match summary: every invoice in one view, rows expand in place ----
+var mFilter = 'all', mSort = { k: 'received_at', dir: -1 }, mOpen = {}, mDetail = {};
+var I_OK = '<svg aria-label="OK" role="img" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0B7A6E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
+var I_BAD = '<svg aria-label="Issue" role="img" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>';
+var I_NA = '<span aria-label="Not needed" style="color:#A3B1BE;font-weight:700">–</span>';
+var I_WAIT = '<span aria-label="Not checked yet" style="color:#A3B1BE;font-weight:700">…</span>';
+var FICON = { y: I_OK, w: I_BAD, n: I_NA, p: I_WAIT };
+function flags(x) {
+  var cs = x.checks || [], st = x.status || 'Received';
+  var has = function (re, re2) { return cs.some(function (c) { return re.test(c) && (!re2 || re2.test(c)); }); };
+  var early = EARLY.indexOf(st) !== -1, p = early ? 'p' : 'y';
+  if (x.doc_type === 'credit_note' || x.doc_type === 'debit_note') return { order: has(/^(Credit note|Debit note)/, /Original invoice|does not/) ? 'w' : p, rcpt: 'n', qty: 'n', price: st !== 'Applied' && has(/^(Credit note –|Debit note)/) ? 'w' : p };
+  if (x.po_no) return {
+    order: has(/^(PO reference|Match – PO|Match – invoice line|Match – no invoice lines)/) || has(/^Match – /, /is (closed|cancel)/i) ? 'w' : 'y',
+    rcpt: has(/^Match – qty/, /received/) || has(/^Return – credit/) ? 'w' : p,
+    qty: has(/^Match – qty/, /PO qty/) ? 'w' : p,
+    price: has(/^Match – price/) ? 'w' : p
+  };
+  return {
+    order: has(/^Non-PO – (no standing rule|rule \S+ expired)/) ? 'w' : (st === 'Received' ? 'p' : 'y'),
+    rcpt: 'n', qty: 'n',
+    price: has(/^Non-PO – (amount|period)/) || has(/^Non-PO – rule \S+ cap/) ? 'w' : p
+  };
+}
+function hasIssue(x) { var f = flags(x); return DECIDE.indexOf(x.status) !== -1 || f.order === 'w' || f.rcpt === 'w' || f.qty === 'w' || f.price === 'w'; }
+var MFILTERS = [['all', 'All', function () { return true; }], ['po', 'PO', function (x) { return !!x.po_no; }], ['nonpo', 'Non-PO', function (x) { return !x.po_no && x.doc_type !== 'credit_note'; }], ['issues', 'Issues only', hasIssue]];
+function mWhy(x) { return x.reasons && x.reasons.length ? x.reasons[0] + (x.reasons.length > 1 ? ' (+' + (x.reasons.length - 1) + ' more)' : '') : (x.match_result || (EARLY.indexOf(x.status || 'Received') !== -1 ? 'Being read and matched…' : x.status)); }
+function mRows() {
+  var f = MFILTERS.filter(function (m) { return m[0] === mFilter; })[0] || MFILTERS[0];
+  var q = $('mq').value.trim().toLowerCase();
+  var rows = all.map(function (x, i) { return { x: x, i: i }; }).filter(function (o) {
+    if (['Replaced', 'Cancelled'].indexOf(o.x.status) !== -1) return false;
+    if (!f[2](o.x)) return false;
+    return !q || [o.x.vendor, o.x.invoice_no, o.x.po_no, o.x.reference].join(' ').toLowerCase().indexOf(q) !== -1;
+  });
+  var k = mSort.k, d = mSort.dir;
+  rows.sort(function (a, b) {
+    var va = a.x[k], vb = b.x[k];
+    if (k === 'total') { va = Number(va) || 0; vb = Number(vb) || 0; return (va - vb) * d; }
+    return String(va || '').localeCompare(String(vb || '')) * d;
+  });
+  return rows;
+}
+function isWide() { return window.matchMedia('(min-width: 900px)').matches; }
+function drawMatch() {
+  var rows = mRows();
+  var vis = all.filter(function (x) { return ['Replaced', 'Cancelled'].indexOf(x.status) === -1; });
+  var ok = vis.filter(function (x) { return ['Matched', 'Approved', 'Applied', 'Paid', 'Posted'].indexOf(x.status) !== -1; }).length;
+  var needs = vis.filter(function (x) { return x.status === 'Review'; }).length;
+  var hold = vis.filter(function (x) { return x.status === 'Hold' || x.status === 'Waiting vendor'; }).length;
+  var total = vis.reduce(function (a, x) { return a + (Number(x.total) || 0); }, 0);
+  function st(n, l, c) { return '<div style="display:flex;flex-direction:column;gap:2px;align-items:center;flex:1"><b style="font:700 20px \'Space Grotesk\',Inter,sans-serif;color:' + c + '">' + n + '</b><span style="font-size:11px;color:#5B6B7A;text-align:center">' + l + '</span></div>'; }
+  $('matchStats').innerHTML = st(vis.length, 'invoices<br>' + sar(total), '#0F2A44') + st(ok, 'matched /<br>approved', '#166534') + st(needs, 'need<br>you', '#B45309') + st(hold, 'on hold /<br>waiting', '#B91C1C');
+  $('matchChips').innerHTML = MFILTERS.map(function (m) { return '<button class="chip" data-mf="' + m[0] + '" aria-pressed="' + (m[0] === mFilter) + '">' + m[1] + (m[0] === 'all' ? '' : ' · ' + vis.filter(m[2]).length) + '</button>'; }).join('');
+  $('matchLegend').innerHTML = '<span style="display:flex;gap:4px;align-items:center">' + I_OK + 'OK</span><span style="display:flex;gap:4px;align-items:center">' + I_BAD + 'issue</span><span style="display:flex;gap:4px;align-items:center">' + I_NA + 'not needed</span><span style="display:flex;gap:4px;align-items:center">' + I_WAIT + 'not checked yet</span><span>PO column = PO or standing rule · GRN = goods received</span>';
+  if (!rows.length) { $('matchList').innerHTML = '<p class="muted" style="margin:0;padding:16px">' + (all.length ? 'No invoices here.' : 'Loading…') + '</p>'; return; }
+  if (isWide()) { drawMatchTable(rows); return; }
+  $('matchList').innerHTML = '<div class="mhead th">' + ['Invoice', 'PO', 'GRN', 'Qty', 'Price', 'Status'].map(function (h, i) { return '<span style="font-size:9px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#5B6B7A;text-align:' + (i === 0 ? 'left' : (i === 5 ? 'right' : 'center')) + '">' + h + '</span>'; }).join('') + '</div>' +
+    rows.map(function (o) {
+      var x = o.x, f = flags(x), look = statusLook(x.status || 'Received');
+      return '<div class="mrow"><button class="mhead" data-m="' + o.i + '" aria-expanded="' + !!mOpen[x.reference] + '">' +
+        '<span style="min-width:0;display:flex;flex-direction:column;gap:2px"><b style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(x.vendor || x.file_name || x.reference) + '</b>' +
+        '<span style="font-size:11px;color:#5B6B7A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc([x.invoice_no, x.po_no || (x.doc_type === 'credit_note' ? 'credit note' : 'Non-PO')].filter(Boolean).join(' · ')) + '</span>' +
+        '<span style="font-size:12px;font-weight:600">' + (x.total === '' || x.total === undefined || x.total === null ? '—' : esc(x.currency || 'SAR') + ' ' + money(x.total)) + '</span></span>' +
+        '<span class="ic">' + FICON[f.order] + '</span><span class="ic">' + FICON[f.rcpt] + '</span><span class="ic">' + FICON[f.qty] + '</span><span class="ic">' + FICON[f.price] + '</span>' +
+        '<span style="text-align:right"><span class="pill ' + look.cls + '">' + esc(x.status || 'Received') + '</span></span>' +
+        '<span class="why">' + esc(mWhy(x)) + '</span></button>' +
+        (mOpen[x.reference] ? '<div class="mx" data-mx="' + o.i + '">' + expanded(o.i) + '</div>' : '') + '</div>';
+    }).join('');
+}
+function drawMatchTable(rows) {
+  var cols = [['vendor', 'Vendor / invoice'], ['po_no', 'PO / rule'], ['total', 'Amount', 'n'], ['', 'PO / rule OK', 'c'], ['', 'GRN', 'c'], ['', 'Qty', 'c'], ['', 'Price', 'c'], ['due_date', 'Due'], ['status', 'Status'], ['', 'Why']];
+  var th = cols.map(function (c) { var arrow = c[0] && mSort.k === c[0] ? (mSort.dir > 0 ? ' ▲' : ' ▼') : ''; return '<th class="' + (c[2] || '') + '"' + (c[0] ? ' data-sort="' + c[0] + '"' : '') + '>' + c[1] + arrow + '</th>'; }).join('');
+  $('matchList').innerHTML = '<table class="mt"><thead><tr>' + th + '</tr></thead><tbody>' + rows.map(function (o) {
+    var x = o.x, f = flags(x), look = statusLook(x.status || 'Received');
+    return '<tr class="r" data-m="' + o.i + '"><td><b>' + esc(x.vendor || x.file_name || x.reference) + '</b><div class="muted" style="font-size:12px">' + esc(x.invoice_no || x.reference) + '</div></td>' +
+      '<td>' + esc(x.po_no || (x.doc_type === 'credit_note' ? 'Credit note' : 'Non-PO')) + '</td>' +
+      '<td class="n"><b>' + money(x.total) + '</b></td>' +
+      '<td class="c">' + FICON[f.order] + '</td><td class="c">' + FICON[f.rcpt] + '</td><td class="c">' + FICON[f.qty] + '</td><td class="c">' + FICON[f.price] + '</td>' +
+      '<td style="white-space:nowrap">' + esc(String(x.due_date || '').slice(0, 10)) + '</td>' +
+      '<td><span class="pill ' + look.cls + '">' + esc(x.status || 'Received') + '</span></td>' +
+      '<td class="muted" style="font-size:12px;max-width:340px">' + esc(mWhy(x)) + '</td></tr>' +
+      (mOpen[x.reference] ? '<tr><td colspan="10" style="padding:0"><div class="mx" data-mx="' + o.i + '">' + expanded(o.i) + '</div></td></tr>' : '');
+  }).join('') + '</tbody></table>';
+}
+function expanded(i) {
+  var x = all[i], d = mDetail[x.reference];
+  if (!d) return '<p class="muted" style="margin:10px 0">Loading the match…</p>';
+  var out = '';
+  if (x.po_no) {
+    var p = d.po;
+    out += '<div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin:10px 0 4px"><span><b>PO ' + esc(x.po_no) + '</b>' + (p ? ' · ' + esc(p.status || 'Open') + ' · value ' + sar(p.value) + ' · ' + p.lines + ' lines' : ' · <span style="color:#B45309">not in the PO Register</span>') + '</span>' +
+      '<span>' + (d.grns && d.grns.length ? d.grns.length + ' GRN line' + (d.grns.length > 1 ? 's' : '') : 'No GRN yet') + '</span></div>';
+    if (d.lines && d.lines.length) {
+      out += '<div style="overflow-x:auto"><table class="sub"><thead><tr><th>Item</th><th class="n">Invoiced</th><th class="n">PO</th><th class="n">Received</th><th class="n">Billed to date</th><th>Result</th></tr></thead><tbody>' +
+        d.lines.map(function (l) {
+          var mr = String(l.match_result || ''), ok = !mr || /^OK|Fully credited|accepted/i.test(mr);
+          return '<tr><td>' + esc(l.po_item || l.description) + '</td><td class="n">' + fq(l.qty) + ' × ' + fq(l.unit_price) + '</td><td class="n">' + (l.po_line ? fq(l.po_qty) + ' × ' + fq(l.po_price) : '–') + '</td><td class="n">' + (l.po_line ? fq(l.received_qty) : '–') + '</td><td class="n">' + (l.po_line ? fq(l.invoiced_qty) : '–') + '</td>' +
+            '<td style="color:' + (ok ? '#166534' : '#92400E') + ';font-weight:600">' + esc(mr || 'not matched yet') + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
+    }
+    if (d.grns && d.grns.length) {
+      out += '<div style="font-size:12px;margin-top:10px"><b>Goods receipts</b>' + d.grns.map(function (g) { return '<div class="muted" style="margin-top:3px">' + esc(g.grn_no) + ' · ' + esc(String(g.grn_date).slice(0, 10)) + ' · ' + esc(g.item || ('line ' + g.line)) + ' · ' + fq(g.qty) + (g.dn_no ? ' · DN ' + esc(g.dn_no) : '') + '</div>'; }).join('') + '</div>';
+    }
+  } else if (x.doc_type !== 'credit_note') {
+    var r = d.rule, sub = num(d.subtotal);
+    if (r) {
+      var expired = r.valid_to && new Date(r.valid_to) < new Date();
+      var diff = r.avg_3m && sub !== null ? (sub - r.avg_3m) / r.avg_3m * 100 : null;
+      var line = function (ok, t, n) { return '<div style="display:flex;gap:8px;margin-top:6px;font-size:12px"><span>' + (ok ? I_OK : I_BAD) + '</span><span><b>' + t + '</b> <span class="muted">' + n + '</span></span></div>'; };
+      out += '<div style="margin-top:10px;font-size:12px"><b>Standing rule ' + esc(r.rule_id) + '</b>' + (r.description ? ' · ' + esc(r.description) : '') + '</div>' +
+        line(!expired, expired ? 'Rule expired' : 'Rule active', 'valid to ' + esc(String(r.valid_to || '–').slice(0, 10))) +
+        (r.cap !== null ? line(sub === null || sub <= r.cap, 'Cap', sar(sub || 0) + ' vs cap ' + sar(r.cap) + ' before VAT') : '') +
+        (r.signer_limit !== null ? line(r.cap === null || r.cap <= r.signer_limit, 'Signer limit', sar(r.signer_limit) + (r.signer ? ' · ' + esc(r.signer) : '')) : '') +
+        (diff !== null ? line(r.band_pct === null || Math.abs(diff) <= r.band_pct, 'Vs usual', (diff > 0 ? '+' : '') + diff.toFixed(1) + '% vs ' + sar(r.avg_3m) + (r.band_pct !== null ? ' (allowed ±' + r.band_pct + '%)' : '')) : '') +
+        ((r.gl_account || r.cost_centre) ? '<div class="muted" style="font-size:12px;margin-top:6px">Coding: GL ' + esc(r.gl_account || '–') + ' · CC ' + esc(r.cost_centre || '–') + '</div>' : '');
+    } else {
+      out += '<div style="margin-top:10px;font-size:12px;color:#92400E"><b>No standing rule for this vendor</b> – the budget owner must approve and code it.</div>';
+    }
+    var hist = all.filter(function (y) { return y !== x && vkey(y) === vkey(x) && y.doc_type !== 'credit_note'; }).sort(function (a, b) { return String(b.inv_date || b.received_at).localeCompare(String(a.inv_date || a.received_at)); }).slice(0, 5);
+    if (hist.length) {
+      var mx = Math.max.apply(null, hist.concat([x]).map(function (y) { return Math.abs(Number(y.total) || 0); })) || 1;
+      out += '<div style="font-size:12px;margin-top:10px;max-width:560px"><b>Earlier invoices from this vendor</b>' + [x].concat(hist).map(function (y, k) {
+        return '<div style="display:grid;grid-template-columns:70px 1fr 90px;gap:8px;align-items:center;margin-top:5px"><span' + (k === 0 ? ' style="font-weight:700"' : ' class="muted"') + '>' + esc(String(y.inv_date || y.received_at || '').slice(0, 7)) + '</span>' +
+          '<span style="display:flex;align-items:center;gap:6px"><span style="height:10px;border-radius:5px;background:' + (k === 0 ? '#F59E0B' : '#9DB3C6') + ';width:' + Math.round(Math.abs(Number(y.total) || 0) / mx * 100) + '%"></span><span>' + money(y.total) + '</span></span>' +
+          '<span style="text-align:right">' + (k === 0 ? '<b>this one</b>' : esc(y.status)) + '</span></div>';
+      }).join('') + '</div>';
+    }
+  }
+  var dec = DECIDE.indexOf(x.status) !== -1;
+  var bs = 'min-height:42px;padding:0 16px;border-radius:10px;font:600 13px Inter,sans-serif;cursor:pointer';
+  out += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">' +
+    (dec ? '<button data-mq="ok" data-ref="' + esc(x.reference) + '" style="' + bs + ';border:none;background:#0B7A6E;color:#fff">' + (x.po_no ? 'Accept & match' : 'Approve') + '</button><button data-mq="no" data-ref="' + esc(x.reference) + '" style="' + bs + ';border:1.5px solid #B91C1C;background:#fff;color:#B91C1C">Reject</button>' : '') +
+    (d.drive_link ? '<a href="' + esc(d.drive_link) + '" target="_blank" rel="noopener" style="' + bs + ';display:inline-flex;align-items:center;border:1.5px solid #0F2A44;color:#0F2A44;text-decoration:none;background:#fff">View invoice file</a>' : '') +
+    '<button data-full="' + i + '" style="' + bs + ';border:none;background:none;color:#0B7A6E">Open full invoice →</button></div><div class="muted" data-mmsg style="font-size:12px;margin-top:6px"></div>';
+  return out;
+}
+function toggleMatch(i) {
+  var x = all[i]; if (!x) return;
+  mOpen[x.reference] = !mOpen[x.reference];
+  if (mOpen[x.reference] && !mDetail[x.reference]) {
+    fetchStatus(x.reference, true).then(function (d) { if (d && d.ok && d.found) { mDetail[x.reference] = d; if (!$('match').classList.contains('hide')) drawMatch(); } }).catch(function () {});
+  }
+  drawMatch();
+}
+var armedM = null;
+$('matchList').addEventListener('click', function (e) {
+  var srt = e.target.closest('th[data-sort]');
+  if (srt) { var k = srt.getAttribute('data-sort'); mSort = { k: k, dir: mSort.k === k ? -mSort.dir : (k === 'total' ? -1 : 1) }; drawMatch(); return; }
+  var full = e.target.closest('button[data-full]');
+  if (full) { var x = all[Number(full.getAttribute('data-full'))]; backTo = 'match'; view('detail'); renderStatus(Object.assign({ found: true }, mDetail[x.reference] || x), x.file_name); loadDetail(x.reference, x.file_name); return; }
+  var b = e.target.closest('button[data-mq]');
+  if (b) {
+    var act = b.getAttribute('data-mq'), ref = b.getAttribute('data-ref'), msg = b.closest('.mx').querySelector('[data-mmsg]');
+    if (act === 'no' && armedM !== b) { armedM = b; b.textContent = 'Tap again to reject'; return; }
+    armedM = null; b.disabled = true; msg.textContent = 'Saving…';
+    postDecision(ref, act).then(function (ok) { msg.textContent = ok ? (act === 'ok' ? 'Accepted ✓ — matching now' : 'Rejected ✓') : 'Could not save. Try again.'; if (ok) { delete mDetail[ref]; setTimeout(loadList, 4000); } else b.disabled = false; });
+    return;
+  }
+  if (e.target.closest('.mx') || e.target.closest('a')) return;
+  var row = e.target.closest('[data-m]'); if (row) toggleMatch(Number(row.getAttribute('data-m')));
+});
+$('matchChips').addEventListener('click', function (e) { var b = e.target.closest('button[data-mf]'); if (!b) return; mFilter = b.getAttribute('data-mf'); drawMatch(); });
+$('mq').addEventListener('input', drawMatch);
+$('matchReload').onclick = function () { mDetail = {}; loadList(); };
+$('matchBack').onclick = function () { view('home'); renderHome(); };
+function openMatch() { view('match'); drawMatch(); loadList(); }
+$('qaMatch').onclick = openMatch;
+window.addEventListener('resize', function () { if (!$('match').classList.contains('hide')) drawMatch(); });
+// Download what is on screen as a CSV file that opens in Excel
+$('matchCsv').onclick = function () {
+  var W = { y: 'OK', w: 'Issue', n: 'n/a', p: 'pending' };
+  var head = ['Reference', 'Vendor', 'Invoice no', 'Invoice date', 'PO / rule', 'Amount', 'Currency', 'Order', 'Receipt', 'Qty', 'Price', 'Due date', 'Status', 'Reasons'];
+  var lines = [head].concat(mRows().map(function (o) {
+    var x = o.x, f = flags(x);
+    return [x.reference, x.vendor, x.invoice_no, x.inv_date, x.po_no || 'Non-PO', x.total, x.currency || 'SAR', W[f.order], W[f.rcpt], W[f.qty], W[f.price], x.due_date, x.status, (x.reasons || []).join('; ')];
+  }));
+  var csv = '﻿' + lines.map(function (r) { return r.map(function (v) { v = v === undefined || v === null ? '' : String(v); return /[",\n;]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); }).join('\r\n');
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'AP match summary ' + new Date().toISOString().slice(0, 10) + '.csv';
+  document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+};
 
 showScreen(); drawRecent();
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
