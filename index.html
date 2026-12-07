@@ -59,12 +59,21 @@
   .inv{width:100%;display:flex;align-items:center;gap:10px;padding:13px 14px;border:none;border-bottom:1px solid var(--line);background:#fff;text-align:left;font:inherit;color:inherit;cursor:pointer}
   .inv:last-child{border-bottom:none}
   .inv .amt{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0}
+  nav.tabs .up{flex:0 0 60px;max-width:60px;height:60px;min-height:60px;border-radius:30px;background:var(--teal);color:#fff;margin-top:-24px;box-shadow:0 6px 16px rgba(11,122,110,.35)}
+  nav.tabs .up[aria-current=page]{background:var(--navy);color:#fff}
+  .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px;text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:96px}
+  .kpi .lbl{font-size:12px;color:var(--muted);font-weight:600}
+  .kpi .val{font:700 21px 'Space Grotesk',Inter,sans-serif}
+  .kpi .note{font-size:12px;color:var(--muted)}
+  .act{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);width:100%;background:none;border-left:none;border-right:none;border-top:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
+  .act:last-child{border-bottom:none}
   .back{display:inline-flex;align-items:center;gap:4px;min-height:44px;border:none;background:none;color:var(--teal);font:600 15px Inter,sans-serif;cursor:pointer;padding:0}
 </style>
 </head>
 <body>
 <header>
-  <div><small id="hello">AP Inbox</small><h1 id="title">Upload invoice</h1></div>
+  <div><small id="hello">AP Inbox</small><h1 id="title">AP Inbox</h1></div>
   <button class="icon-btn" id="openSettings" aria-label="Settings">
     <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
   </button>
@@ -81,6 +90,14 @@
     <input type="password" id="keyIn" autocomplete="off" placeholder="Paste the key from n8n">
     <p class="muted" style="margin:8px 0 14px">Find it in n8n → AP · Stage 1 · Invoice Intake → node “Tag app upload” → the APP_KEY line.</p>
     <button class="btn primary" id="saveSetup">Save</button>
+  </section>
+
+  <!-- Home -->
+  <section id="home" class="hide" style="display:flex;flex-direction:column;gap:16px">
+    <div class="kpis" id="kpis"><p class="muted">Loading…</p></div>
+    <div class="card" id="dueSoon" style="display:none"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center"><h2 class="sec" style="margin:0">Recent activity</h2><button class="back" id="homeReload">Refresh</button></div>
+    <div class="card" id="activity" style="padding:4px 16px"><p class="muted" style="margin:12px 0">Loading…</p></div>
   </section>
 
   <!-- Upload -->
@@ -124,8 +141,10 @@
 </main>
 
 <nav class="tabs hide" id="tabs" aria-label="Main">
-  <button id="tabUpload" aria-current="page"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Upload</button>
-  <button id="tabList"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Invoices</button>
+  <button id="tabHome" data-view="home"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+  <button id="tabList" data-view="list"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Invoices</button>
+  <button id="tabUpload" class="up" data-view="upload" aria-label="Upload invoice"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button id="tabAppr" data-view="appr"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Approvals</button>
 </nav>
 
 <script>
@@ -144,15 +163,16 @@ function kb(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.ma
 var cfg = { name: store('ap.name') || '', key: store('ap.key') || '' };
 
 var resultEl = null;
-var VIEWS = { upload: ['uploader', 'Upload invoice'], list: ['invoices', 'Invoices'], detail: ['detail', 'Invoice'] };
+var VIEWS = { home: ['home', 'AP Inbox'], upload: ['uploader', 'Upload invoice'], list: ['invoices', 'Invoices'], detail: ['detail', 'Invoice'] };
+var activeTab = 'home';
 function view(name) {
   if (typeof stopTracking === 'function') stopTracking();
   $('setup').classList.add('hide');
   Object.keys(VIEWS).forEach(function (k) { $(VIEWS[k][0]).classList.toggle('hide', k !== name); });
-  $('title').textContent = VIEWS[name][1];
+  $('title').textContent = name === 'list' && fromAppr ? 'Approvals' : VIEWS[name][1];
   $('tabs').classList.remove('hide');
-  $('tabUpload').setAttribute('aria-current', name === 'upload' ? 'page' : 'false');
-  $('tabList').setAttribute('aria-current', name === 'upload' ? 'false' : 'page');
+  if (name !== 'detail') activeTab = name === 'list' && filterKey === 'needs' && fromAppr ? 'appr' : name;
+  ['tabHome', 'tabList', 'tabUpload', 'tabAppr'].forEach(function (id) { $(id).setAttribute('aria-current', $(id).getAttribute('data-view') === activeTab ? 'page' : 'false'); });
   resultEl = name === 'detail' ? $('detailCard') : $('result');
   window.scrollTo(0, 0);
 }
@@ -165,7 +185,7 @@ function showScreen() {
     $('nameIn').value = cfg.name; $('keyIn').value = '';
     return;
   }
-  view('upload');
+  view('home'); loadList();
 }
 
 $('saveSetup').onclick = function () {
@@ -411,8 +431,7 @@ var NEEDS = ['Review', 'Hold', 'Waiting vendor'];
 var FILTERS = [
   ['all', 'All', function () { return true; }],
   ['needs', 'Needs you', function (s) { return s === 'Review'; }],
-  ['hold', 'Hold', function (s) { return s === 'Hold'; }],
-  ['wait', 'Waiting vendor', function (s) { return s === 'Waiting vendor'; }],
+  ['hold', 'Hold / waiting vendor', function (s) { return s === 'Hold' || s === 'Waiting vendor'; }],
   ['prog', 'In progress', function (s) { return EARLY.indexOf(s) !== -1; }],
   ['done', 'Done', function (s) { return EARLY.indexOf(s) === -1 && NEEDS.indexOf(s) === -1 && CLOSED.indexOf(s) === -1; }],
   ['rej', 'Rejected', function (s) { return CLOSED.indexOf(s) !== -1; }]
@@ -427,7 +446,7 @@ function loadList() {
       if (res.status === 401) { $('listInfo').textContent = 'App key is wrong. Open settings (top right) and paste it again.'; return; }
       if (!res.d.ok) { $('listInfo').textContent = 'Could not load the list. Tap Refresh.'; return; }
       all = res.d.list || [];
-      drawChips(); drawList();
+      drawChips(); drawList(); renderHome();
     })
     .catch(function () { $('listInfo').textContent = 'Could not reach n8n. Check your connection and tap Refresh.'; });
 }
@@ -462,7 +481,7 @@ function drawList() {
 
 $('chips').addEventListener('click', function (e) {
   var b = e.target.closest('button[data-f]'); if (!b) return;
-  filterKey = b.getAttribute('data-f'); drawChips(); drawList();
+  filterKey = b.getAttribute('data-f'); fromAppr = false; drawChips(); drawList();
 });
 $('q').addEventListener('input', drawList);
 $('reload').onclick = loadList;
@@ -474,8 +493,67 @@ $('list').addEventListener('click', function (e) {
   if (EARLY.indexOf(x.status || 'Received') !== -1) track(x.reference, x.file_name);
 });
 $('backToList').onclick = function () { view('list'); loadList(); };
-$('tabUpload').onclick = function () { view('upload'); };
-$('tabList').onclick = function () { view('list'); loadList(); };
+
+// ---- Home: the money view ----
+var OPEN_PAYABLE = ['Matched', 'Approved'];
+function amt(x) { var n = Number(x.net_payable !== '' && x.net_payable !== undefined && x.net_payable !== null ? x.net_payable : x.total); return isNaN(n) ? 0 : n; }
+function day(s) { var m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
+function sar(n) { return 'SAR ' + Math.round(n).toLocaleString('en-US'); }
+function renderHome() {
+  if (!all.length) { $('kpis').innerHTML = '<p class="muted" style="margin:0">No invoices yet.</p>'; $('activity').innerHTML = ''; return; }
+  var today = new Date(); today.setHours(0, 0, 0, 0);
+  var weekAgo = new Date(today.getTime() - 7 * 864e5), in7 = new Date(today.getTime() + 7 * 864e5);
+  var inv = all.filter(function (x) { return x.doc_type !== 'credit_note'; });
+  var needs = inv.filter(function (x) { return x.status === 'Review'; });
+  var hold = inv.filter(function (x) { return x.status === 'Hold' || x.status === 'Waiting vendor'; });
+  var payable = inv.filter(function (x) { return OPEN_PAYABLE.indexOf(x.status) !== -1; });
+  var overdue = inv.filter(function (x) { var d = day(x.due_date); return d && d < today && OPEN_PAYABLE.concat(NEEDS).indexOf(x.status) !== -1; });
+  var dueSoon = payable.filter(function (x) { var d = day(x.due_date); return d && d >= today && d <= in7; });
+  var doneWeek = payable.filter(function (x) { var d = day(x.ap_action_at) || day(x.matched_at); return d && d >= weekAgo; });
+  var sum = function (l) { return l.reduce(function (a, x) { return a + amt(x); }, 0); };
+  function kpi(label, val, note, color, f) { return '<button class="kpi" data-go="' + f + '"><span class="lbl">' + label + '</span><span class="val" style="color:' + color + '">' + val + '</span><span class="note">' + note + '</span></button>'; }
+  $('kpis').innerHTML =
+    kpi('Needs your decision', String(needs.length), sar(sum(needs)), '#92400E', 'needs') +
+    kpi('On hold / waiting vendor', String(hold.length), sar(sum(hold)), '#B91C1C', 'hold') +
+    kpi('Ready to pay', sar(sum(payable)), payable.length + ' matched or approved', '#0F2A44', 'done') +
+    kpi('Overdue', sar(sum(overdue)), overdue.length + ' past due date', overdue.length ? '#B91C1C' : '#166534', 'all') +
+    kpi('Approved this week', String(doneWeek.length), sar(sum(doneWeek)), '#0B7A6E', 'done') +
+    kpi('In progress', String(inv.filter(function (x) { return EARLY.indexOf(x.status || 'Received') !== -1; }).length), 'being read or matched', '#5B6B7A', 'prog');
+  if (dueSoon.length) {
+    $('dueSoon').style.display = '';
+    $('dueSoon').innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><b>Due in the next 7 days</b><b style="color:#B45309">' + sar(sum(dueSoon)) + '</b></div>' +
+      dueSoon.slice(0, 4).map(function (x) { return '<div class="muted" style="margin-top:6px;display:flex;justify-content:space-between;gap:8px"><span>' + esc(x.vendor || x.reference) + '</span><span>' + esc(String(x.due_date).slice(5, 10)) + '</span></div>'; }).join('');
+  } else { $('dueSoon').style.display = 'none'; }
+  // recent activity: newest event on each invoice
+  var ev = all.map(function (x, i) {
+    var t = [x.ap_action_at, x.matched_at, x.checked_at, x.received_at].filter(Boolean).sort().pop() || '';
+    var who = x.vendor || x.file_name || x.reference, what;
+    if (x.ap_action_at && t === x.ap_action_at) what = (x.ap_action_by || 'AP') + ' marked ' + who + ' as ' + x.status;
+    else if (x.status === 'Matched') what = who + ' matched' + (x.po_no ? ' to ' + x.po_no : '');
+    else if (x.status === 'Approved') what = who + ' approved' + (x.match_result ? ' (' + x.match_result + ')' : '');
+    else if (x.status === 'Review' || x.status === 'Hold') what = who + ' needs you: ' + (x.reasons[0] || x.status);
+    else if (x.status === 'Received') what = 'New invoice from ' + (SOURCE[x.source] || x.source || '?') + ': ' + who;
+    else what = who + ' is ' + x.status;
+    return { i: i, t: t, what: what };
+  }).sort(function (a, b) { return String(b.t).localeCompare(String(a.t)); }).slice(0, 6);
+  $('activity').innerHTML = ev.map(function (e) {
+    return '<button class="act" data-i="' + e.i + '"><span style="width:8px;height:8px;border-radius:4px;background:#0B7A6E;margin-top:7px;flex-shrink:0"></span><span style="flex:1;font-size:14px;line-height:1.4">' + esc(e.what) + '</span><span class="muted" style="font-size:12px;white-space:nowrap">' + esc(String(e.t).slice(5, 16).replace('-', '/')) + '</span></button>';
+  }).join('');
+}
+$('kpis').addEventListener('click', function (e) { var b = e.target.closest('button[data-go]'); if (b) openList(b.getAttribute('data-go'), b.getAttribute('data-go') === 'needs'); });
+$('activity').addEventListener('click', function (e) {
+  var b = e.target.closest('button[data-i]'); if (!b) return;
+  var x = all[Number(b.getAttribute('data-i'))]; if (!x) return;
+  view('detail'); renderStatus(Object.assign({ found: true }, x), x.file_name);
+  if (EARLY.indexOf(x.status || 'Received') !== -1) track(x.reference, x.file_name);
+});
+var fromAppr = false;
+function openList(f, appr) { filterKey = f || 'all'; fromAppr = !!appr; view('list'); drawChips(); drawList(); loadList(); }
+$('tabHome').onclick = function () { fromAppr = false; view('home'); renderHome(); loadList(); };
+$('tabUpload').onclick = function () { fromAppr = false; view('upload'); };
+$('tabList').onclick = function () { openList('all'); };
+$('tabAppr').onclick = function () { openList('needs', true); };
+$('homeReload').onclick = loadList;
 
 showScreen(); drawRecent();
 if ('serviceWorker' in navigator && location.protocol === 'https:') { navigator.serviceWorker.register('sw.js').catch(function () {}); }
