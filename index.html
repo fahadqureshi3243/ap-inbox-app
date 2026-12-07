@@ -21,7 +21,7 @@
   header small{display:block;font-size:13px;color:#B8C7D6}
   h1{margin:2px 0 0;font:700 24px 'Space Grotesk',Inter,sans-serif}
   .icon-btn{width:44px;height:44px;border-radius:22px;border:none;background:rgba(255,255,255,.1);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
-  main{max-width:520px;margin:0 auto;padding:18px 16px calc(env(safe-area-inset-bottom) + 28px);display:flex;flex-direction:column;gap:16px}
+  main{max-width:520px;margin:0 auto;padding:18px 16px calc(env(safe-area-inset-bottom) + 96px);display:flex;flex-direction:column;gap:16px}
   .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
   .drop{border:2px dashed #9DB3C6;border-radius:16px;background:#fff;padding:26px 18px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
   .drop.over{border-color:var(--teal);background:var(--soft)}
@@ -48,11 +48,23 @@
   input[type=text],input[type=password]{width:100%;min-height:48px;border:1px solid #C3CDD6;border-radius:12px;padding:0 14px;font:400 16px Inter,sans-serif;color:var(--ink);background:#fff}
   .hide{display:none!important}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;gap:8px;padding:6px 12px calc(env(safe-area-inset-bottom) + 6px);z-index:5}
+  nav.tabs button{flex:1;max-width:200px;min-height:52px;border:none;background:none;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:500 12px Inter,sans-serif;color:var(--muted);cursor:pointer}
+  nav.tabs button[aria-current=page]{color:var(--teal);font-weight:700;background:var(--soft)}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+  .chip{flex-shrink:0;min-height:38px;padding:0 14px;border-radius:19px;border:1px solid #C3CDD6;background:#fff;color:var(--ink);font:500 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+  .chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:600}
+  .search{margin:0;font-weight:400;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #C3CDD6;border-radius:12px;padding:0 12px;min-height:48px}
+  .search input{flex:1;border:none;outline:none;font:400 16px Inter,sans-serif;background:transparent;color:var(--ink);min-width:0}
+  .inv{width:100%;display:flex;align-items:center;gap:10px;padding:13px 14px;border:none;border-bottom:1px solid var(--line);background:#fff;text-align:left;font:inherit;color:inherit;cursor:pointer}
+  .inv:last-child{border-bottom:none}
+  .inv .amt{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0}
+  .back{display:inline-flex;align-items:center;gap:4px;min-height:44px;border:none;background:none;color:var(--teal);font:600 15px Inter,sans-serif;cursor:pointer;padding:0}
 </style>
 </head>
 <body>
 <header>
-  <div><small id="hello">AP Inbox</small><h1>Upload invoice</h1></div>
+  <div><small id="hello">AP Inbox</small><h1 id="title">Upload invoice</h1></div>
   <button class="icon-btn" id="openSettings" aria-label="Settings">
     <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
   </button>
@@ -95,7 +107,26 @@
     <div class="card" id="recent" style="padding:4px 16px"><p class="muted" style="margin:12px 0">Nothing yet.</p></div>
     <p class="muted" style="margin:0">Also works from Gmail, the n8n form and Telegram — every invoice lands in the same Invoice List.</p>
   </section>
+
+  <!-- All invoices -->
+  <section id="invoices" class="hide" style="display:flex;flex-direction:column;gap:14px">
+    <label class="search" for="q"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6B7A" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span class="sr">Search invoices</span><input id="q" type="search" placeholder="Search vendor, invoice no. or PO" autocomplete="off"></label>
+    <div class="chips" id="chips" role="group" aria-label="Filter by status"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center"><span class="muted" id="listInfo">Loading…</span><button class="back" id="reload" aria-label="Refresh list">Refresh</button></div>
+    <div class="card" id="list" style="padding:0;overflow:hidden"></div>
+  </section>
+
+  <!-- One invoice -->
+  <section id="detail" class="hide" style="display:flex;flex-direction:column;gap:10px">
+    <button class="back" id="backToList"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>All invoices</button>
+    <div class="card" id="detailCard" aria-live="polite"></div>
+  </section>
 </main>
+
+<nav class="tabs hide" id="tabs" aria-label="Main">
+  <button id="tabUpload" aria-current="page"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Upload</button>
+  <button id="tabList"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Invoices</button>
+</nav>
 
 <script>
 // ---- settings ----
@@ -112,12 +143,29 @@ function kb(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.ma
 
 var cfg = { name: store('ap.name') || '', key: store('ap.key') || '' };
 
+var resultEl = null;
+var VIEWS = { upload: ['uploader', 'Upload invoice'], list: ['invoices', 'Invoices'], detail: ['detail', 'Invoice'] };
+function view(name) {
+  if (typeof stopTracking === 'function') stopTracking();
+  $('setup').classList.add('hide');
+  Object.keys(VIEWS).forEach(function (k) { $(VIEWS[k][0]).classList.toggle('hide', k !== name); });
+  $('title').textContent = VIEWS[name][1];
+  $('tabs').classList.remove('hide');
+  $('tabUpload').setAttribute('aria-current', name === 'upload' ? 'page' : 'false');
+  $('tabList').setAttribute('aria-current', name === 'upload' ? 'false' : 'page');
+  resultEl = name === 'detail' ? $('detailCard') : $('result');
+  window.scrollTo(0, 0);
+}
 function showScreen() {
   var ready = !!cfg.key;
-  $('setup').classList.toggle('hide', ready);
-  $('uploader').classList.toggle('hide', !ready);
   $('hello').textContent = cfg.name ? 'Salam, ' + cfg.name : 'AP Inbox';
-  if (!ready) { $('nameIn').value = cfg.name; $('keyIn').value = ''; }
+  if (!ready) {
+    Object.keys(VIEWS).forEach(function (k) { $(VIEWS[k][0]).classList.add('hide'); });
+    $('tabs').classList.add('hide'); $('setup').classList.remove('hide');
+    $('nameIn').value = cfg.name; $('keyIn').value = '';
+    return;
+  }
+  view('upload');
 }
 
 $('saveSetup').onclick = function () {
@@ -128,7 +176,8 @@ $('saveSetup').onclick = function () {
   showScreen();
 };
 $('openSettings').onclick = function () {
-  $('setup').classList.remove('hide'); $('uploader').classList.add('hide');
+  Object.keys(VIEWS).forEach(function (k) { $(VIEWS[k][0]).classList.add('hide'); });
+  $('tabs').classList.add('hide'); $('setup').classList.remove('hide');
   $('nameIn').value = cfg.name; $('keyIn').value = cfg.key;
 };
 
@@ -184,7 +233,7 @@ function step(label, state) {
   var tick = state === 'done' ? '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>' : '';
   return '<div class="step"><span class="dot ' + state + '">' + tick + '</span><span' + (state === 'wait' ? ' class="muted"' : '') + '>' + label + '</span></div>';
 }
-function show(html) { var r = $('result'); r.innerHTML = html; r.classList.remove('hide'); }
+function show(html) { var r = resultEl || $('result'); r.innerHTML = html; r.classList.remove('hide'); }
 
 function send(original) {
   if (!navigator.onLine) { show('<b style="color:#991B1B">You are offline.</b><div class="muted">Connect to the internet and try again.</div>'); return; }
@@ -294,7 +343,7 @@ function renderStatus(d, fileName) {
 
 // ---- decisions: Approve / Reject / Ask vendor, same as the Telegram buttons ----
 var armedReject = false;
-$('result').addEventListener('click', function (e) {
+function onDecisionClick(e) {
   var b = e.target.closest('button[data-act]');
   if (!b || !current.ref) return;
   var act = b.getAttribute('data-act');
@@ -305,29 +354,31 @@ $('result').addEventListener('click', function (e) {
   }
   armedReject = false;
   decide(act);
-});
+}
+$('result').addEventListener('click', onDecisionClick);
+$('detailCard').addEventListener('click', onDecisionClick);
 
 function decide(act) {
   stopTracking();
-  var btns = $('result').querySelectorAll('button[data-act]');
+  var box = resultEl || $('result'); var btns = box.querySelectorAll('button[data-act]'); var foot = function () { return box.querySelector('#foot'); };
   btns.forEach(function (x) { x.disabled = true; });
-  if ($('foot')) $('foot').textContent = 'Saving your decision…';
+  if (foot()) foot().textContent = 'Saving your decision…';
   var body = new URLSearchParams({ key: cfg.key, ref: current.ref, action: act, user: cfg.name || 'AP app' });
   fetch(ACTION_URL, { method: 'POST', body: body })
     .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { status: r.status, d: d }; }); })
     .then(function (res) {
       if (res.status === 200 && res.d.ok) {
         var label = { ok: 'Approved', no: 'Rejected', ask: 'Vendor asked' }[act];
-        if ($('foot')) $('foot').textContent = label + ' ✓ — updating…';
+        if (foot()) foot().textContent = label + ' ✓ — updating…';
         track(current.ref, current.file);
       } else {
         btns.forEach(function (x) { x.disabled = false; });
-        if ($('foot')) $('foot').textContent = res.d.message || 'Could not save. Try again or use the Telegram card.';
+        if (foot()) foot().textContent = res.d.message || 'Could not save. Try again or use the Telegram card.';
       }
     })
     .catch(function () {
       btns.forEach(function (x) { x.disabled = false; });
-      if ($('foot')) $('foot').textContent = 'Could not reach n8n. Check your connection and try again.';
+      if (foot()) foot().textContent = 'Could not reach n8n. Check your connection and try again.';
     });
 }
 
@@ -342,6 +393,7 @@ $('recent').addEventListener('click', function (e) {
   if (!b) return;
   var ref = b.getAttribute('data-ref'), file = b.getAttribute('data-file');
   window.scrollTo({ top: 0, behavior: 'smooth' });
+  resultEl = $('result');
   renderStatus({ found: true, status: 'Received', reference: ref }, file);
   track(ref, file);
 });
@@ -351,6 +403,79 @@ function fail(name, msg) {
   show('<div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#991B1B;font-size:16px">Not sent</b><span class="pill err">Failed</span></div><div style="font-size:14px;line-height:1.5;margin-top:8px">' + esc(msg) + '</div>');
   addRecent({ file: name, error: msg.split('.')[0], state: 'fail', when: when() });
 }
+
+// ---- All invoices: every row of the Invoice List, from every channel ----
+var all = [], filterKey = 'all';
+var CLOSED = ['Rejected', 'Replaced', 'Cancelled'];
+var NEEDS = ['Review', 'Hold', 'Waiting vendor'];
+var FILTERS = [
+  ['all', 'All', function () { return true; }],
+  ['needs', 'Needs you', function (s) { return s === 'Review'; }],
+  ['hold', 'Hold', function (s) { return s === 'Hold'; }],
+  ['wait', 'Waiting vendor', function (s) { return s === 'Waiting vendor'; }],
+  ['prog', 'In progress', function (s) { return EARLY.indexOf(s) !== -1; }],
+  ['done', 'Done', function (s) { return EARLY.indexOf(s) === -1 && NEEDS.indexOf(s) === -1 && CLOSED.indexOf(s) === -1; }],
+  ['rej', 'Rejected', function (s) { return CLOSED.indexOf(s) !== -1; }]
+];
+var SOURCE = { email: 'Email', telegram: 'Telegram', manual: 'Form', app: 'App' };
+
+function loadList() {
+  $('listInfo').textContent = all.length ? 'Refreshing…' : 'Loading invoices…';
+  fetch(STATUS_URL + '?list=1&key=' + encodeURIComponent(cfg.key) + '&t=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d }; }); })
+    .then(function (res) {
+      if (res.status === 401) { $('listInfo').textContent = 'App key is wrong. Open settings (top right) and paste it again.'; return; }
+      if (!res.d.ok) { $('listInfo').textContent = 'Could not load the list. Tap Refresh.'; return; }
+      all = res.d.list || [];
+      drawChips(); drawList();
+    })
+    .catch(function () { $('listInfo').textContent = 'Could not reach n8n. Check your connection and tap Refresh.'; });
+}
+
+function drawChips() {
+  $('chips').innerHTML = FILTERS.map(function (f) {
+    var n = all.filter(function (x) { return f[2](x.status || ''); }).length;
+    return '<button class="chip" data-f="' + f[0] + '" aria-pressed="' + (f[0] === filterKey) + '">' + f[1] + (f[0] === 'all' ? '' : ' · ' + n) + '</button>';
+  }).join('');
+}
+
+function drawList() {
+  var f = FILTERS.filter(function (x) { return x[0] === filterKey; })[0] || FILTERS[0];
+  var q = $('q').value.trim().toLowerCase();
+  var shown = [];
+  all.forEach(function (x, i) {
+    if (!f[2](x.status || '')) return;
+    if (q && [x.vendor, x.invoice_no, x.po_no, x.reference, x.file_name].join(' ').toLowerCase().indexOf(q) === -1) return;
+    shown.push(i);
+  });
+  $('listInfo').textContent = shown.length + ' of ' + all.length + ' invoices';
+  if (!shown.length) { $('list').innerHTML = '<p class="muted" style="margin:0;padding:16px">No invoices here.</p>'; return; }
+  $('list').innerHTML = shown.map(function (i) {
+    var x = all[i], look = statusLook(x.status || 'Received');
+    var name = x.vendor || x.file_name || x.reference;
+    var sub = [x.invoice_no || x.reference, SOURCE[x.source] || x.source, String(x.received_at || '').slice(0, 10)].filter(Boolean).join(' · ');
+    var amt = (x.total !== '' && x.total !== undefined && x.total !== null) ? esc(x.currency || 'SAR') + ' ' + money(x.total) : '—';
+    return '<button class="inv" data-i="' + i + '"><span class="grow" style="flex:1;min-width:0"><span class="name" style="display:block">' + esc(name) + '</span><span class="muted" style="display:block;font-size:12px;margin-top:3px">' + esc(sub) + '</span></span>' +
+      '<span class="amt"><b style="font-size:14px">' + amt + '</b><span class="pill ' + look.cls + '">' + esc(x.status || 'Received') + '</span></span></button>';
+  }).join('');
+}
+
+$('chips').addEventListener('click', function (e) {
+  var b = e.target.closest('button[data-f]'); if (!b) return;
+  filterKey = b.getAttribute('data-f'); drawChips(); drawList();
+});
+$('q').addEventListener('input', drawList);
+$('reload').onclick = loadList;
+$('list').addEventListener('click', function (e) {
+  var b = e.target.closest('button[data-i]'); if (!b) return;
+  var x = all[Number(b.getAttribute('data-i'))]; if (!x) return;
+  view('detail');
+  renderStatus(Object.assign({ found: true }, x), x.file_name);
+  if (EARLY.indexOf(x.status || 'Received') !== -1) track(x.reference, x.file_name);
+});
+$('backToList').onclick = function () { view('list'); loadList(); };
+$('tabUpload').onclick = function () { view('upload'); };
+$('tabList').onclick = function () { view('list'); loadList(); };
 
 showScreen(); drawRecent();
 if ('serviceWorker' in navigator && location.protocol === 'https:') { navigator.serviceWorker.register('sw.js').catch(function () {}); }
