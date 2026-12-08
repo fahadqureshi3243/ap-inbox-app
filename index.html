@@ -121,6 +121,10 @@
     #appr:not(.hide) #apprList{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
     #uploader:not(.hide){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
     #uploader > .drop{padding:48px 24px}
+    #feed:not(.hide){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+    #feed .drop{padding:40px 24px}
+    #qaFeed{display:none!important}
+    #homeTiles{grid-template-columns:repeat(4,minmax(0,1fr))}
     #ai .askbar{bottom:0}
     nav.tabs button.desk-only{display:flex!important}
     #bulkBar,#homeCharts{display:flex!important}
@@ -244,6 +248,17 @@
   .hero{border:1px solid var(--line)}
   ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:6px}::-webkit-scrollbar-track{background:transparent}
   @media (min-width:1024px){ nav.tabs{background:radial-gradient(260px 220px at 0% 100%,rgba(176,76,245,.22),transparent 70%),radial-gradient(240px 200px at 100% 0%,rgba(61,123,255,.2),transparent 70%),#080B15} }
+
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:5px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.10)}
+  .seg button{min-height:58px;border:none;border-radius:12px;background:none;color:#A4AEC3;font:500 12px Inter,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+  .seg button b{font:700 15px 'Plus Jakarta Sans',Inter,sans-serif;color:#EEF2FA}
+  .seg button[aria-pressed=true]{background:var(--gradbtn);color:#E8ECFF;box-shadow:0 8px 20px rgba(61,123,255,.30)}
+  .colgrid{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+  .colgrid span{font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);color:#D5DBEA}
+  .colgrid span.req{border-color:rgba(47,224,195,.45);color:#5FF0D6}
+  .feedlist{margin:10px 0 0;padding-left:18px;font-size:13px;line-height:1.55;color:#D5DBEA}
+  .feedlist li{margin:2px 0}
+  .tplink{display:inline-flex;align-items:center;gap:6px;color:var(--neon);font-weight:600;font-size:14px;text-decoration:none;min-height:40px}
 </style>
 </head>
 <body>
@@ -308,6 +323,7 @@
       <button class="kpi" id="qaExc" style="min-height:64px;flex-direction:row;align-items:center;gap:12px;width:100%"><span style="width:38px;height:38px;border-radius:10px;background:rgba(251,191,36,.14);display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span><span><b style="display:block;font-size:14px">Exceptions</b><span class="note" id="qaExcN">by type</span></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A4AEC3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left:auto;flex-shrink:0"><path d="M9 18l6-6-6-6"/></svg></button>
       <button class="kpi" id="qaMatch" style="min-height:64px;flex-direction:row;align-items:center;gap:12px;width:100%"><span style="width:38px;height:38px;border-radius:10px;background:rgba(47,224,195,.12);display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2FE0C3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18"/></svg></span><span><b style="display:block;font-size:14px">Match summary</b><span class="note" id="qaMatchN">invoice ↔ PO ↔ GRN for every invoice</span></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A4AEC3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left:auto;flex-shrink:0"><path d="M9 18l6-6-6-6"/></svg></button>
       <button class="kpi" id="qaVend" style="min-height:64px;flex-direction:row;align-items:center;gap:12px;width:100%"><span style="width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#EEF2FA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span><span><b style="display:block;font-size:14px">Vendors</b><span class="note" id="qaVendN">open balances and overdue</span></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A4AEC3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left:auto;flex-shrink:0"><path d="M9 18l6-6-6-6"/></svg></button>
+      <button class="kpi" id="qaFeed" style="min-height:64px;flex-direction:row;align-items:center;gap:12px;width:100%"><span style="width:38px;height:38px;border-radius:10px;background:rgba(61,123,255,.16);display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8FB0FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg></span><span><b style="display:block;font-size:14px">PO &amp; GRN files</b><span class="note" id="qaFeedN">load an Excel export</span></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A4AEC3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left:auto;flex-shrink:0"><path d="M9 18l6-6-6-6"/></svg></button>
     </div>
     <div class="card" id="dueSoon" style="display:none"></div>
     <div id="homeLower" style="display:flex;flex-direction:column;gap:16px">
@@ -347,7 +363,36 @@
       <h2 class="sec">Recent uploads</h2>
       <div class="card" id="recent" style="padding:4px 16px"><p class="muted" style="margin:12px 0">Nothing yet.</p></div>
       <p class="muted" style="margin:0">Also works from Gmail, the n8n form and Telegram — every invoice lands in the same Invoice List.</p>
+      <button class="kpi" id="upToFeed" style="min-height:60px;flex-direction:row;align-items:center;gap:12px;width:100%"><span style="width:36px;height:36px;border-radius:10px;background:rgba(61,123,255,.16);display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8FB0FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg></span><span><b style="display:block;font-size:14px">Loading a PO or GRN Excel?</b><span class="note">Use PO &amp; GRN files</span></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A4AEC3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left:auto;flex-shrink:0"><path d="M9 18l6-6-6-6"/></svg></button>
       </div>
+  </section>
+
+  <!-- PO & GRN files -->
+  <section id="feed" class="hide" style="display:flex;flex-direction:column;gap:16px">
+    <div style="display:flex;flex-direction:column;gap:12px" id="feedLeft">
+      <div class="seg" role="group" aria-label="What are you loading?">
+        <button type="button" id="kindPo" data-kind="po" aria-pressed="true"><b>PO file</b><span>Purchase orders</span></button>
+        <button type="button" id="kindGrn" data-kind="grn" aria-pressed="false"><b>GRN file</b><span>Goods received</span></button>
+      </div>
+      <div class="drop" id="feedDrop">
+        <span class="bubble"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#2FE0C3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8M8 9h2"/></svg></span>
+        <div style="font-weight:600;font-size:16px" id="feedHead">Add a PO export</div>
+        <div class="muted">Excel (.xlsx or .xls) from your ERP · first sheet, one header row</div>
+        <div class="muted desk-only" style="font-size:13px">You can also drag the file here.</div>
+        <button class="btn primary" id="feedBtn">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+          <span id="feedBtnTxt">Choose PO file</span>
+        </button>
+        <input class="sr" type="file" id="feedIn" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" aria-label="Choose Excel file">
+      </div>
+      <div class="card" id="feedCols"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px" id="feedRight">
+      <div id="feedResult" class="card hide" aria-live="polite"></div>
+      <h2 class="sec">Recent loads</h2>
+      <div class="card" id="feedRecent" style="padding:4px 16px"><p class="muted" style="margin:12px 0">Nothing yet.</p></div>
+      <p class="muted" style="margin:0">Files go to the same Drive folders as before (AP/PO exports, AP/GRN exports), so the PO Register, Receipts Register and the Telegram summary all update the usual way.</p>
+    </div>
   </section>
 
   <!-- All invoices -->
@@ -433,6 +478,8 @@
   <button id="tabMatch" data-view="match" class="desk-only"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18"/></svg>Match summary</button>
   <button id="tabExc" data-view="exc" class="desk-only"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>Exceptions</button>
   <button id="tabVend" data-view="vend" class="desk-only"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Vendors</button>
+  <div class="grp desk-only">Registers</div>
+  <button id="tabFeed" data-view="feed" class="desk-only"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg>PO &amp; GRN files</button>
   <div class="grp desk-only">Assistant</div>
   <button id="tabAi" data-view="ai"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Ask AI</button>
 </nav>
@@ -460,7 +507,7 @@ var cfg = { name: store('ap.name') || '', key: store('ap.key') || '' };
 var resultEl = null;
 var aiDrawerOpen = false;
 function isDesk() { return window.matchMedia('(min-width:1024px)').matches; }
-var VIEWS = { ai: ['ai', 'Ask AI'], match: ['match', 'Match summary'], vend: ['vend', 'Vendors'], appr: ['appr', 'Approvals'], exc: ['exc', 'Exceptions'], home: ['home', 'AP Inbox'], upload: ['uploader', 'Upload invoice'], list: ['invoices', 'Invoices'], detail: ['detail', 'Invoice'] };
+var VIEWS = { ai: ['ai', 'Ask AI'], match: ['match', 'Match summary'], vend: ['vend', 'Vendors'], appr: ['appr', 'Approvals'], exc: ['exc', 'Exceptions'], home: ['home', 'AP Inbox'], feed: ['feed', 'PO & GRN files'], upload: ['uploader', 'Upload invoice'], list: ['invoices', 'Invoices'], detail: ['detail', 'Invoice'] };
 var activeTab = 'home';
 function view(name) {
   if (typeof stopTracking === 'function') stopTracking();
@@ -469,9 +516,9 @@ function view(name) {
   Object.keys(VIEWS).forEach(function (k) { if (k === 'ai' && aiDrawerOpen) return; $(VIEWS[k][0]).classList.toggle('hide', k !== name); });
   $('title').textContent = name === 'list' && fromAppr ? 'Approvals' : VIEWS[name][1];
   $('tabs').classList.remove('hide');
-  if (name !== 'detail') activeTab = (!isDesk() && (name === 'exc' || name === 'vend' || name === 'match')) ? 'home' : name;
+  if (name !== 'detail') activeTab = (!isDesk() && (name === 'exc' || name === 'vend' || name === 'match' || name === 'feed')) ? 'home' : name;
   $('main').classList.toggle('wide', name === 'match');
-  ['tabHome', 'tabList', 'tabUpload', 'tabAppr', 'tabAi', 'tabMatch', 'tabExc', 'tabVend'].forEach(function (id) { $(id).setAttribute('aria-current', $(id).getAttribute('data-view') === activeTab ? 'page' : 'false'); });
+  ['tabHome', 'tabList', 'tabUpload', 'tabAppr', 'tabAi', 'tabMatch', 'tabExc', 'tabVend', 'tabFeed'].forEach(function (id) { $(id).setAttribute('aria-current', $(id).getAttribute('data-view') === activeTab ? 'page' : 'false'); });
   resultEl = name === 'detail' ? $('detailCard') : $('result');
   if (aiDrawerOpen) $('tabAi').setAttribute('aria-current', 'page');
   window.scrollTo(0, 0);
@@ -1447,7 +1494,164 @@ window.addEventListener('resize', function () {
   if (!$('invoices').classList.contains('hide')) { resultEl = $('result'); }
 });
 
-showScreen(); drawRecent();
+// ================= PO & GRN files =================
+// The Excel goes to n8n, which checks the columns and drops it in the Drive folder Stage 3A / 3B watch.
+// Then we ask n8n every 20 s what landed in the PO Register / Receipts Register from that file.
+var FEED_URL = 'https://fahadqureshi1.app.n8n.cloud/webhook/ap-app-feed';
+var FEED_STATUS_URL = 'https://fahadqureshi1.app.n8n.cloud/webhook/ap-app-feed-status';
+var feedKind = store('ap.feedKind') === 'grn' ? 'grn' : 'po';
+var feedTimer = null;
+var FEED_COLS = {
+  po: { req: ['PO number', 'Item / description', 'Qty', 'Unit price'], opt: ['Line', 'PO date', 'Vendor', 'Vendor VAT', 'VAT %', 'Amount', 'UOM', 'Type (goods / service)', 'Status', 'Currency'] },
+  grn: { req: ['GRN number', 'PO number', 'Received qty'], opt: ['PO line', 'GRN date', 'Item', 'DN number', 'DN qty', 'Received by'] }
+};
+function kindName(k) { return k === 'grn' ? 'GRN' : 'PO'; }
+function setKind(k) {
+  feedKind = k; store('ap.feedKind', k);
+  $('kindPo').setAttribute('aria-pressed', k === 'po'); $('kindGrn').setAttribute('aria-pressed', k === 'grn');
+  $('feedHead').textContent = k === 'po' ? 'Add a PO export' : 'Add a GRN export';
+  $('feedBtnTxt').textContent = 'Choose ' + kindName(k) + ' file';
+  var c = FEED_COLS[k];
+  $('feedCols').innerHTML = '<b style="font-size:14px">Columns we look for</b>' +
+    '<div class="colgrid">' + c.req.map(function (x) { return '<span class="req">' + esc(x) + ' ✱</span>'; }).join('') + c.opt.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>' +
+    '<div class="muted" style="font-size:12px">✱ needed. Usual ERP names work too (e.g. "Purchase order", "Material", "Qty received").' + (k === 'grn' ? ' Load the PO first if you can — a GRN for a PO that isn\'t loaded yet goes to Review.' : ' Loading the same PO again updates it.') + '</div>' +
+    '<a class="tplink" href="templates/' + (k === 'po' ? 'PO' : 'GRN') + '-template.xlsx" download><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Download a ' + kindName(k) + ' template</a>';
+}
+$('kindPo').onclick = function () { setKind('po'); };
+$('kindGrn').onclick = function () { setKind('grn'); };
+setKind(feedKind);
+
+function openFeed() { fromAppr = false; view('feed'); resultEl = $('feedResult'); drawFeedRecent(); }
+$('qaFeed').onclick = openFeed;
+$('tabFeed').onclick = openFeed;
+$('upToFeed').onclick = openFeed;
+var _viewFeed = view;
+view = function (name) { if (name !== 'feed' && feedTimer) { clearTimeout(feedTimer); feedTimer = null; } _viewFeed(name); if (name === 'feed') resultEl = $('feedResult'); };
+
+$('feedBtn').onclick = function () { $('feedIn').click(); };
+$('feedIn').onchange = function () { if (this.files[0]) sendFeed(this.files[0]); this.value = ''; };
+var fdrop = $('feedDrop');
+['dragenter', 'dragover'].forEach(function (e) { fdrop.addEventListener(e, function (ev) { ev.preventDefault(); fdrop.classList.add('over'); }); });
+['dragleave', 'drop'].forEach(function (e) { fdrop.addEventListener(e, function (ev) { ev.preventDefault(); fdrop.classList.remove('over'); }); });
+fdrop.addEventListener('drop', function (ev) { if (ev.dataTransfer.files.length) sendFeed(ev.dataTransfer.files[0]); });
+
+function feedShow(html) { var r = $('feedResult'), was = r.classList.contains('hide'); r.innerHTML = html; r.classList.remove('hide'); if (was && !isDesk()) setTimeout(function () { r.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 50); }
+function feedHeader(title, pill, cls) { return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b style="font-size:16px">' + title + '</b><span class="pill ' + cls + '">' + esc(pill) + '</span></div>'; }
+
+function feedRecentList() { try { return JSON.parse(store('ap.feeds') || '[]'); } catch (e) { return []; } }
+function feedSave(rec) { var l = feedRecentList().filter(function (r) { return r.file !== rec.file || !rec.file; }); l.unshift(rec); store('ap.feeds', JSON.stringify(l.slice(0, 12))); drawFeedRecent(); }
+function drawFeedRecent() {
+  var l = feedRecentList();
+  if (!l.length) { $('feedRecent').innerHTML = '<p class="muted" style="margin:12px 0">Nothing yet.</p>'; $('qaFeedN').textContent = 'load an Excel export'; return; }
+  var last = l[0];
+  $('qaFeedN').textContent = 'last: ' + kindName(last.kind) + ' file · ' + last.when;
+  $('feedRecent').innerHTML = l.map(function (r) {
+    var look = r.state === 'loaded' ? (r.flags ? ['warn', r.flags + ' to review'] : ['ok', 'Loaded']) : (r.state === 'refused' ? ['err', 'Not loaded'] : ['warn', 'Loading…']);
+    var inner = '<div class="grow"><div class="name">' + kindName(r.kind) + ' · ' + esc(r.orig || r.file) + '</div><div class="muted">' + esc(r.note || '') + ' · ' + esc(r.when) + '</div></div><span class="pill ' + look[0] + '">' + esc(look[1]) + '</span>';
+    if (r.file && r.state !== 'refused') return '<button class="row" data-feed="' + esc(r.file) + '" data-kind="' + esc(r.kind) + '" aria-label="Check ' + esc(r.orig || r.file) + '" style="width:100%;background:none;border:none;border-bottom:1px solid rgba(255,255,255,.10);text-align:left;font:inherit;color:inherit;cursor:pointer">' + inner + '</button>';
+    return '<div class="row">' + inner + '</div>';
+  }).join('');
+}
+$('feedRecent').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-feed]'); if (!b) return;
+  var r = feedRecentList().find(function (x) { return x.file === b.getAttribute('data-feed'); }); if (!r) return;
+  feedShow(feedHeader('Checking ' + kindName(r.kind) + ' file…', 'Checking', 'warn') + '<div class="muted" style="margin-top:6px">' + esc(r.orig || r.file) + '</div>');
+  if (isDesk()) window.scrollTo(0, 0); else $('feedResult').scrollIntoView({ block: 'start', behavior: 'smooth' });
+  pollFeed(r, 0, true);
+});
+
+function sendFeed(file) {
+  if (!navigator.onLine) { feedShow('<b style="color:#FF8AA0">You are offline.</b><div class="muted">Connect to the internet and try again.</div>'); return; }
+  if (!/\.xlsx?$/i.test(file.name)) { feedShow(feedHeader('Not an Excel file', 'Not loaded', 'err') + '<div style="margin-top:8px;font-size:14px">' + esc(file.name) + '<br>Save it from Excel as .xlsx and try again.</div>'); return; }
+  if (file.size > MAX_BYTES) { feedShow(feedHeader('File too big', 'Not loaded', 'err') + '<div style="margin-top:8px;font-size:14px">Keep it under 10 MB.</div>'); return; }
+  if (feedTimer) { clearTimeout(feedTimer); feedTimer = null; }
+  var kind = feedKind;
+  $('feedBtn').disabled = true;
+  feedShow(feedHeader('Checking your ' + kindName(kind) + ' file…', 'Uploading', 'warn') + '<div class="muted" style="margin-top:6px">' + esc(file.name) + '</div><div class="bar"><i id="fprog"></i></div>');
+  var fd = new FormData();
+  fd.append('key', cfg.key); fd.append('kind', kind); fd.append('user', cfg.name || 'AP app'); fd.append('file', file, file.name);
+  var xhr = new XMLHttpRequest();
+  xhr.open('POST', FEED_URL); xhr.timeout = 120000;
+  xhr.upload.onprogress = function (e) { if (e.lengthComputable && $('fprog')) $('fprog').style.width = Math.round(e.loaded / e.total * 100) + '%'; };
+  xhr.onload = function () {
+    $('feedBtn').disabled = false;
+    var d = {}; try { d = JSON.parse(xhr.responseText); } catch (e) {}
+    if (xhr.status === 401 || d.error === 'unauthorised') { feedShow(feedHeader('App key is wrong', 'Not loaded', 'err') + '<div style="margin-top:8px;font-size:14px">Open settings (top right) and paste the key again.</div>'); return; }
+    if (!d.ok) {
+      var other = /looks like a (PO|GRN) file/.exec(d.message || '');
+      feedShow(feedHeader('File not loaded', 'Not loaded', 'err') + '<div style="margin-top:8px;font-size:14px;line-height:1.5">' + esc(file.name) + '<br><b>' + esc(d.message || ('Server replied ' + xhr.status + '.')) + '</b></div>' +
+        (d.headers && d.headers.length ? '<div class="muted" style="font-size:12px;margin-top:8px">Columns in your file: ' + esc(d.headers.join(', ')) + '</div>' : '') +
+        (other ? '<button class="btn primary" id="feedSwitch" style="margin-top:12px">Switch to ' + other[1] + ' and choose the file again</button>' : ''));
+      if (other) $('feedSwitch').onclick = function () { setKind(other[1].toLowerCase()); $('feedIn').click(); };
+      feedSave({ kind: kind, orig: file.name, state: 'refused', note: (d.message || 'refused').slice(0, 60), when: when() });
+      return;
+    }
+    var rec = { kind: kind, file: d.file, orig: file.name, state: 'loading', note: d.rows + ' rows · ' + d.pos + ' PO' + (d.pos === 1 ? '' : 's') + (kind === 'grn' ? ' · ' + d.grns + ' GRN' + (d.grns === 1 ? '' : 's') : ''), when: when(), sent: Date.now() };
+    feedSave(rec);
+    feedProgress(rec, 0);
+    pollFeed(rec, 0, false);
+  };
+  xhr.onerror = function () { $('feedBtn').disabled = false; feedShow(feedHeader('Could not reach n8n', 'Not loaded', 'err') + '<div class="muted" style="margin-top:6px">Check your connection or that the workflow is active.</div>'); };
+  xhr.ontimeout = function () { $('feedBtn').disabled = false; feedShow(feedHeader('n8n took too long', 'Unknown', 'warn') + '<div class="muted" style="margin-top:6px">Check Telegram — it may still have arrived.</div>'); };
+  xhr.send(fd);
+}
+
+function feedProgress(rec, tries) {
+  var reg = rec.kind === 'grn' ? 'Receipts Register' : 'PO Register';
+  feedShow(feedHeader(kindName(rec.kind) + ' file accepted', 'Loading…', 'warn') +
+    '<div class="muted" style="margin-top:6px">' + esc(rec.orig) + ' · ' + esc(rec.note) + '</div>' +
+    '<div class="steps" style="margin-top:12px">' + step('Columns checked', 'done') + step('Saved to Drive (' + kindName(rec.kind) + ' exports)', 'done') +
+    step('Loading into the ' + reg + (tries ? ' · checked ' + tries + 'x' : ''), 'run') + step('Matching invoices re-checked', 'wait') + '</div>' +
+    '<div class="muted" style="font-size:12px;margin-top:10px">n8n picks up new files every 2 minutes. You can leave this screen — the result also comes on Telegram.</div>');
+}
+
+function pollFeed(rec, tries, once) {
+  if (feedTimer) { clearTimeout(feedTimer); feedTimer = null; }
+  var wait = tries === 0 && !once ? 45000 : 20000;
+  var go = function () {
+    fetch(FEED_STATUS_URL + '?key=' + encodeURIComponent(cfg.key) + '&kind=' + rec.kind + '&file=' + encodeURIComponent(rec.file) + '&t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.loaded) { feedDone(rec, d); return; }
+        var age = Date.now() - (rec.sent || 0);
+        if (age > 9 * 60000) { feedLate(rec); return; }
+        if ($('feed').classList.contains('hide')) return;
+        feedProgress(rec, tries + 1);
+        pollFeed(rec, tries + 1, false);
+      })
+      .catch(function () { if (!$('feed').classList.contains('hide') && tries < 30) { feedTimer = setTimeout(function () { pollFeed(rec, tries + 1, false); }, 0); } });
+  };
+  if (once && tries === 0) go(); else feedTimer = setTimeout(go, wait);
+}
+
+function feedLate(rec) {
+  rec.state = 'loading'; feedSave(rec);
+  feedShow(feedHeader('Not in the register yet', 'Check Telegram', 'warn') + '<div style="margin-top:8px;font-size:14px;line-height:1.5">' + esc(rec.orig) + '<br>It was saved to Drive but nothing from it is in the ' + (rec.kind === 'grn' ? 'Receipts' : 'PO') + ' Register after 9 minutes.</div>' +
+    '<ul class="feedlist"><li>The Telegram summary says why (for example a GRN that was already loaded is skipped, never counted twice).</li><li>Or n8n is busy — tap the file under Recent loads to check again later.</li></ul>');
+}
+
+function feedDone(rec, d) {
+  if (feedTimer) { clearTimeout(feedTimer); feedTimer = null; }
+  var flags = (d.hold || []).length + (d.review || []).length + (d.more || 0);
+  rec.state = 'loaded'; rec.flags = flags;
+  rec.note = d.lines + ' line' + (d.lines === 1 ? '' : 's') + ' · ' + d.pos + ' PO' + (d.pos === 1 ? '' : 's') + (rec.kind === 'grn' ? ' · ' + d.grns + ' GRN' + (d.grns === 1 ? '' : 's') : '');
+  feedSave(rec);
+  var big = function (n, l) { return '<div style="flex:1;text-align:center"><div style="font:800 22px \'Plus Jakarta Sans\',Inter,sans-serif">' + n + '</div><div class="muted" style="font-size:12px">' + l + '</div></div>'; };
+  var stats = rec.kind === 'grn' ? big(d.grns, 'GRNs') + big(d.lines, 'receipt lines') + big(d.pos, 'POs') : big(d.pos, 'POs') + big(d.lines, 'PO lines') + big('SAR ' + Number(d.value || 0).toLocaleString('en-US', { maximumFractionDigits: 0 }), 'value');
+  var html = feedHeader(kindName(rec.kind) + ' file loaded ✓', flags ? flags + ' to review' : 'All clear', flags ? 'warn' : 'ok') +
+    '<div class="muted" style="margin-top:6px">' + esc(rec.orig) + '</div>' +
+    '<div style="display:flex;gap:8px;margin:14px 0 4px;padding:12px 0;border-top:1px solid rgba(255,255,255,.10);border-bottom:1px solid rgba(255,255,255,.10)">' + stats + '</div>';
+  if (rec.kind === 'grn' && d.status) html += '<div class="colgrid">' + Object.keys(d.status).map(function (k) { return '<span>' + esc(k) + ': ' + d.status[k] + '</span>'; }).join('') + '</div>';
+  if ((d.hold || []).length) html += '<div style="margin-top:12px;font-weight:700;color:#FF8AA0">On hold</div><ul class="feedlist">' + d.hold.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+  if ((d.review || []).length) html += '<div style="margin-top:12px;font-weight:700;color:#FBBF24">To review</div><ul class="feedlist">' + d.review.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+  if (d.more) html += '<div class="muted" style="font-size:12px;margin-top:6px">…and ' + d.more + ' more in the Telegram summary.</div>';
+  if (!flags) html += '<div style="margin-top:10px;font-size:14px;color:#5FF0D6">No problems found. Invoices waiting on these ' + (rec.kind === 'grn' ? 'receipts' : 'POs') + ' are being re-matched now.</div>';
+  html += '<button class="btn outline" id="feedToMatch" style="margin-top:14px">Open Match summary</button>';
+  feedShow(html);
+  $('feedToMatch').onclick = function () { setTimeout(loadList, 100); openMatch(); };
+}
+
+showScreen(); drawRecent(); drawFeedRecent();
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) { reg.update(); }).catch(function () {});
   // when a new version takes over, reload once so the new screens show straight away
